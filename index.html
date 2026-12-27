@@ -98,7 +98,7 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 .byt{background:var(--ink);color:#fff;font-size:20px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <div class="dlg" id="dP" hidden><div role="dialog" aria-label="Välj spelare"><h1>Knasdjuren</h1>
-<div id="pv"><h2 id="pq">Vem ska spela?</h2><div id="pg"></div><button id="pe">Ändra spelare</button></div>
+<div id="pv"><h2 id="pq">Vem ska spela?</h2><div id="pg"></div><button id="pe">Ändra spelare</button> <button id="fs" type="button" hidden>Helskärm</button></div>
 <div id="pw2" hidden><h2 id="wq"></h2><div id="wg"></div><button id="wy" class="go">Ja</button> <button id="wn">Nej, någon annans</button></div>
 <form id="pf" hidden><h2 id="pt"></h2><input id="pn" aria-label="Spelarens namn" maxlength="12" autocomplete="off" placeholder="Namn"><button id="po" class="go">Klar</button> <button id="pc" type="button">Avbryt</button> <button id="pd" type="button">Ta bort</button><p style="margin:16px 0 0"><button id="pz" type="button">Börja om från början</button> <button id="pb" type="button">Hämta tillbaka</button></p></form></div></div>
 <div class="dlg" id="dList" hidden><div role="dialog" aria-label="Mina djur"><h2>Mina djur</h2><div id="list"></div><button id="nyt" class="go">Nytt djur från ursörjan</button> <button id="stang">Stäng</button></div></div>
@@ -648,6 +648,9 @@ $('pf').onsubmit=e=>{e.preventDefault();const n=$('pn').value.trim();if(!n){$('p
 $('pc').onclick=()=>{$('pn').blur();pShow()};$('pe').onclick=()=>{pEdit=!pEdit;pShow()};
 $('pd').onclick=()=>{const b=$('pd');if(b.textContent==='Ta bort'){b.textContent='Alla djur försvinner. Säkert?';setTimeout(()=>b.textContent='Ta bort',4000);return}players=players.filter(p=>p.id!==pId);try{localStorage.removeItem(bk(pId))}catch(e){}if(me===pId)me=null;try{localStorage.removeItem(key(pId))}catch(e){}saveP();pEdit=false;pShow()};
 document.querySelectorAll('.byt').forEach(b=>b.onclick=()=>{save();pEdit=false;pShow()});
+// Helskärm när spelet körs i webbläsaren. Från hemskärmsikonen behövs den inte.
+const DE=document.documentElement,fsOn=DE.requestFullscreen||DE.webkitRequestFullscreen;
+$('fs').hidden=!!navigator.standalone||matchMedia('(display-mode:standalone)').matches||!fsOn;$('fs').onclick=()=>{try{const p=document.fullscreenElement||document.webkitFullscreenElement?(document.exitFullscreen||document.webkitExitFullscreen).call(document):fsOn.call(DE);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 function start(d){resetDue();resize();showS();sl();tabs();items();bG=ground(cr);if(d&&d.me&&players.some(p=>p.id===d.me)){playAs(d.me);if(d.mode==='play'&&!S.soup){go('play',d.wi);pl.gr=d.gr||0;hud()}}else pShow();requestAnimationFrame(loop)}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({me,mode,wi,gr:pl?pl.gr:0,baby:pl?pl.baby:false}));
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);

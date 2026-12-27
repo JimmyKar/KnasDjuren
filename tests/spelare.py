@@ -20,5 +20,6 @@ with P() as p:
     # sparfil utan bekräftad ägare: frågan flyttar djuren till rätt spelare
     g = ny(); g.evaluate(spara, [{'id': '1', 'name': 'Beata'}]); g.reload(); g.click('#wn'); g.fill('#pn', 'Alfa'); g.click('#po'); g.wait_for_timeout(200)
     assert g.inner_text('#ct') == 'Ursörjan' and g.evaluate("players.find(p=>p.id==='1').name") == 'Alfa'
+    g.click('#cellB .byt'); g.click('#fs'); g.wait_for_timeout(300); assert g.evaluate('!!document.fullscreenElement')
     assert not er, er
     print('spelare ok')
