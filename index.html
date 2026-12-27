@@ -489,7 +489,7 @@ function cellStep(dt){if(!S.soup)return;const v=view(),R=cR(),U=S.soup.up,z=zf()
  const l=Math.hypot(ce.vx,ce.vy);if(l>25){ce.dx+=(ce.vx/l-ce.dx)*Math.min(1,dt*6);ce.dy+=(ce.vy/l-ce.dy)*Math.min(1,dt*6)}
  ce.eat=Math.max(0,ce.eat-dt);ce.hurt=Math.max(0,ce.hurt-dt);
  const far=(q,m)=>Math.abs(q.x-ce.x)>v[0]*.95+m||Math.abs(q.y-ce.y)>v[1]*.95+m,fr=9*cz,mag=R*(1.25+(U.includes('mun')?1.5:0)+(U.includes('lampa')?1.7:0));
- for(const q of ce.f){q.x+=Math.cos(time*.6+q.p)*10*dt*cz;q.y+=Math.sin(time*.5+q.p)*10*dt*cz;const d=Math.hypot(q.x-ce.x,q.y-ce.y);if(d<mag&&d>1){q.x+=(ce.x-q.x)/d*190*cz*dt;q.y+=(ce.y-q.y)/d*190*cz*dt}
+ for(const q of ce.f){q.x+=Math.cos(time*.6+q.p)*10*dt*cz;q.y+=Math.sin(time*.5+q.p)*10*dt*cz;const d=Math.hypot(q.x-ce.x,q.y-ce.y);if(d>v[1]*.3){q.x+=(ce.x-q.x)/d*26*cz*dt;q.y+=(ce.y-q.y)/d*26*cz*dt}if(d<mag&&d>1){q.x+=(ce.x-q.x)/d*190*cz*dt;q.y+=(ce.y-q.y)/d*190*cz*dt}
   if(d<R+fr*.4){eatC(q.c,q.x,q.y,1);if(!S.soup||!$('land').hidden)return;if(!$('pick').hidden){edge(q,v);return}q.c=pick(FC);edge(q,v)}else if(far(q,0))edge(q,v)}
  for(const q of ce.o){const dx=ce.x-q.x,dy=ce.y-q.y,d=Math.hypot(dx,dy)||1,big=q.k>1;if(far(q,q.r*2)){other(q,q.k,v);continue}
   q.off=Math.max(0,q.off-dt);q.a+=Math.sin(time*.7+q.p)*dt;let s=45*cz,a=q.a;if(big&&U.includes('horn')&&d<R*4+q.r){a=Math.atan2(-dy,-dx);s=130*cz}else if(big&&d<v[1]*.42&&!q.off&&!ce.hurt){a=Math.atan2(dy,dx);s=85*cz}else if(!big&&d<R*3){a=Math.atan2(-dy,-dx);s=95*cz}else if(q.off){a=Math.atan2(-dy,-dx);s=190*cz}
