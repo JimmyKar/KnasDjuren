@@ -30,9 +30,50 @@ Tänk på evolutionen som ett träd med många grenar. Spelet låter dig besöka
 
 Läs mer om [flercelligt liv](https://en.wikipedia.org/wiki/Multicellular_organism) och [Tiktaalik](https://en.wikipedia.org/wiki/Tiktaalik), en fisk som levde för ungefär 375 miljoner år sedan.
 
+## Knaskampen – Evolutionens hemligheter
+
+Möt Knopp, en liten cell som ställer **tre frågor åt gången**. Tryck på **Tre frågor** när ett steg är klart. Vill du spela en annan gång? Öppna den gula uppdragsknappen och välj **Knaskampen**, eller tryck på **Quiz** i djurbyggaren.
+
+Det finns 105 frågor, 15 i varje ämne. Frågor du ännu inte klarat kommer först. Varje fråga har tre bildsvar. Tryck på högtalaren för att höra frågan och svaren på svenska. Uppläsning använder webbläsarens talsyntes och behöver en fungerande svensk röst på enheten.
+
+Ta den tid du behöver. Om du gissar fel ger Knopp en ledtråd. Du får hela belöningen när du hittar rätt. Du kan stänga quizet när som helst. Varje rätt svar sparas direkt.
+
+### Vad får jag?
+
+| När du klarar | Belöning |
+| --- | --- |
+| En fråga för första gången | 2 DNA. Du kan öva igen utan att förbruka DNA. |
+| Var tredje ny fråga upp till 27 | Ett av nio fossil i evolutionsmuseet. Tryck på det för att se en animation och höra eller läsa fakta. Din senaste vän följer med ut i världarna. Du kan byta vän i museet. |
+| 3, 9 och 15 olika frågor | Blixtspår, Stjärndrag och Bubbelskal. Välj en i taget under **Mutationer** för fart, längre räckvidd eller skydd mot att tappa mat under evolutionen. I naturen kan djur inte välja mutationer. |
+| Var femte ny fråga upp till 30 | Ett mysterieägg som du öppnar i museet. Sex ägg ger totalt två djurdelar och fyra färger. |
+| Sex frågor inom samma ämne | En medalj vid ämnet. Det finns sju att samla. |
+
+### DNA-verkstaden
+
+Spara till en favorit eller lås upp allt för 145 DNA. Du kan tjäna 210 DNA totalt. DNA är poäng i spelet. Det kostar inga riktiga pengar.
+
+| Belöning | DNA | Flik i bygget |
+| --- | ---: | --- |
+| Ljusöga | 5 | Ögon |
+| Trilobitpansar | 10 | Rygg och svans |
+| Dinosvans | 15 | Rygg och svans |
+| Mammutbetar | 20 | Mun |
+| Urfågelvinge | 25 | Vingar |
+| Norrskenshud | 30 | Mönster |
+| Kristallhorn | 40 | Huvud |
+
+### Läs mer tillsammans
+
+Frågorna är förenklade för barn. Här är några av de engelska uppslagsartiklar som använts för faktakontroll.
+
+- [Celler](https://en.wikipedia.org/wiki/Cell_(biology)), [flercelligt liv](https://en.wikipedia.org/wiki/Multicellular_organism) och [evolution](https://en.wikipedia.org/wiki/Evolution)
+- [Maneter](https://en.wikipedia.org/wiki/Jellyfish), [fiskar](https://en.wikipedia.org/wiki/Fish) och [grodor](https://en.wikipedia.org/wiki/Frog)
+- [Fossil](https://en.wikipedia.org/wiki/Fossil), [trilobiter](https://en.wikipedia.org/wiki/Trilobite), [ammoniter](https://en.wikipedia.org/wiki/Ammonoidea) och [Anomalocaris](https://en.wikipedia.org/wiki/Anomalocaris)
+- [Fåglarnas ursprung](https://en.wikipedia.org/wiki/Origin_of_birds) och [mammutar](https://en.wikipedia.org/wiki/Mammoth)
+
 ## Efter evolutionen
 
-- **Bygge:** 74 delar som ger egenskaper (fart, hopp, simma, flyga, styrka, syn, charm, värme, aptit), plus kroppar, färger och mönster
+- **Bygge:** 82 delar som ger egenskaper (fart, hopp, simma, flyga, styrka, syn, charm, värme, aptit), plus kroppar, färger och mönster
 - **Fem världar:** Ängen, Havet, Månen, Djungeln, Isen, med 15 ägg som ger nya delar
 - **Superkrafter:** eld, trumpet, blixt, bubbla, prutt
 - **Boet:** två djur får en unge som ärver från båda
@@ -40,7 +81,7 @@ Läs mer om [flercelligt liv](https://en.wikipedia.org/wiki/Multicellular_organi
 
 ## Sparade spel
 
-Varje spelares djur, val och fynd sparas lokalt i webbläsaren på enheten. Behåll webbplatsens data för att behålla djuren. En påbörjad resa fortsätter i samma steg efter uppdateringen. Starta ett nytt djur om du vill prova ett nytt steg som ligger tidigare i resan.
+Varje spelares djur, val, fynd och quizbelöningar sparas lokalt i webbläsaren på enheten. Behåll webbplatsens data för att behålla djuren. En påbörjad resa fortsätter i samma steg efter uppdateringen. Starta ett nytt djur om du vill prova ett nytt steg som ligger tidigare i resan.
 
 ## Teknik
 

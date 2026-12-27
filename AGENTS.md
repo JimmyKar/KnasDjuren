@@ -51,12 +51,20 @@ Lägg till i `WS` och rita miljön i `deco()`. Uppdatera summorna `/15` i `hud()
 
 `resetDue()` är en engångsnollställning för en spelare, styrd av flaggan `r1`. Den gör inget mer när den körts en gång.
 
+## Knaskampen
+
+- `S.quiz` skapas vid behov för varje spelare. `known` innehåller frågornas id:n. Ändra aldrig frågornas ordning i `bank`. De sju blocken har 15 frågor var. Första alternativet i koden är rätt. `roundQ` blandar alternativen före visning.
+- `dna` är kvarvarande poäng, `prizes` innehåller upplåsta delar, färger och mönster. `pet` är index i `exhibits` eller −1. `mutation` är valfritt index i `mutations`. Medaljer, antal fossil och återstående mysterieägg beräknas från svar och priser.
+- Behåll nycklarna i `labParts` och ordningen i `exhibits` och `mutations`. Quizdelar har flaggan `quiz` och ingår inte i världarnas `LOCK`. De får inte slumpas fram av `rnd` eller som överraskning i `child`.
+- Prova högtalaren på en enhet med svensk röst vid ändringar av uppläsning.
+
 ## Tester
 
 ```
 pip install playwright && playwright install chromium
 cd tests
 python3 stadier.py   # övergångarna mellan evolutionsstadierna
+python3 quiz.py      # 105 frågor, ledtrådar, omspel, DNA, museum, profiler och verkstad
 python3 fynd.py      # uppdrag, hjälpare, val och sparade fynd
 python3 varldar.py   # alla ägg går att få med rätt del, och bara då; superkrafter
 python3 boet.py      # ägg, arv, uppväxt
