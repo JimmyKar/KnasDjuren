@@ -14,7 +14,7 @@ with P() as p:
     # börja om, och hämta tillbaka
     g.click('#topB .byt'); g.click('#pe'); g.click('#pg button >> nth=1'); g.click('#pz'); g.click('#pz'); g.wait_for_timeout(200)
     assert g.inner_text('#ct') == 'Ursörjan'
-    g.click('#cellB .byt'); g.click('#pe'); g.click('#pg button >> nth=1'); g.click('#pb'); g.wait_for_timeout(200)
+    g.click('#cellB .byt'); g.click('#pe'); g.click('#pg button >> nth=1'); g.click('#pb'); g.click('#applyGame'); g.wait_for_timeout(200)
     assert g.input_value('#name') == 'DjurBeata'
     g.reload(); g.click('#pg button >> nth=0'); assert g.input_value('#name') == 'DjurAlfa'
     # sparfil utan bekräftad ägare: frågan flyttar djuren till rätt spelare

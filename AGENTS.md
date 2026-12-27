@@ -46,6 +46,9 @@ Lägg till i `WS` och rita miljön i `deco()`. Uppdatera summorna `/15` i `hud()
 - `knasdjur-sp`: spelarna, `[{id, name, ok, r1}]`
 - `knasdjur` (spelare med id `1`) och `knasdjur-<id>`: `{list, cur, un, eggs, pals, snd, soup, quiz}`
 - `knasdjur-bak-<id>`: säkerhetskopia från "Börja om från början"
+- `knasdjur-auto-<id>` innehåller en tidigare fungerande sparning från `snapshot`. Spara huvudfilen först. Manuell omstart använder fortfarande sin egen nyckel.
+- `knasdjur-original-<id>` bevarar en oläsbar originalfil vid återställning. Den får inte ersättas av en annan skadad fil.
+- Filformatet är JSON med `format` KnasDjuren, `version` 1, `date` i millisekunder och `game` för en profil. Håll `validTransfer`, `unpackGame` och `decodeGame` i synk. Importera bara efter validering och förhandsvisning.
 - Ett djur: `{id, name, a, b, pat, sp: fem noder {x,y,r}, ps: delar {t,i,dx,dy,s,a,c}, fam, ung, growth}`
 - `soup`: pågående evolution, `{st, lv, n, pk, ts, up, finds}`. Saknat `finds` betyder noll fynd i aktuellt steg.
 
@@ -55,7 +58,7 @@ Lägg till i `WS` och rita miljön i `deco()`. Uppdatera summorna `/15` i `hud()
 
 ## Knaskampen
 
-- `S.quiz` skapas vid behov för varje spelare. `known` innehåller frågornas id:n. Ändra aldrig frågornas ordning i `bank`. De sju blocken har 15 frågor var. Första alternativet i koden är rätt. `roundQ` blandar alternativen före visning.
+- `S.quiz` skapas vid behov för varje spelare. `known` innehåller frågornas id:n. Det första fältet på varje rad i `bank` är ett permanent numeriskt id, identiskt med indexet i tidigare versioner. Flytta hela rader med id och återanvänd aldrig ett id. Varje ämne har 15 id:n i följd. `questions` slår upp frågan via id. `S.quiz.round` sparar ämne, tre id:n, nästa fråga, DNA i rundan och belöningsmeddelanden. När `turn` är 3 återstår resultatet. Första alternativet i koden är rätt. `roundQ` blandar alternativen före visning.
 - `dna` är kvarvarande poäng, `prizes` innehåller upplåsta delar, färger och mönster. `pet` är index i `exhibits` eller −1. `mutation` är valfritt index i `mutations`. Medaljer, antal fossil och återstående mysterieägg beräknas från svar och priser.
 - Behåll nycklarna i `labParts` och ordningen i `exhibits` och `mutations`. Quizdelar har flaggan `quiz` och ingår inte i världarnas `LOCK`. De får inte slumpas fram av `rnd` eller som överraskning i `child`.
 - Prova högtalaren på en enhet med svensk röst vid ändringar av uppläsning.
@@ -66,6 +69,8 @@ Lägg till i `WS` och rita miljön i `deco()`. Uppdatera summorna `/15` i `hud()
 pip install playwright && playwright install chromium
 cd tests
 python3 stadier.py   # övergångarna mellan evolutionsstadierna
+python3 kopior.py    # export, import, återställning, återupptaget quiz, fullt stall och arv
+python3 fjarilar.py  # reskarta, arv, miljöbyte och variation med fast slumpfrö
 python3 quiz.py      # 105 frågor, ledtrådar, omspel, DNA, museum, profiler och verkstad
 python3 fynd.py      # uppdrag, hjälpare, val och sparade fynd
 python3 varldar.py   # alla ägg går att få med rätt del, och bara då; superkrafter

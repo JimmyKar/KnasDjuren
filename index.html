@@ -14,7 +14,7 @@ html,body{height:100%}
 @media(display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
 body{margin:0;background:#ffd977;color:var(--ink);font:600 17px/1.3 Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column}
 button,input{font:inherit;color:inherit}
-button{border:0;border-radius:16px;min-height:46px;padding:8px 16px;background:var(--paper);box-shadow:0 4px 0 #12344a33;cursor:pointer}
+button{min-width:44px;border:0;border-radius:16px;min-height:46px;padding:8px 16px;background:var(--paper);box-shadow:0 4px 0 #12344a33;cursor:pointer}
 button:active{transform:translateY(3px);box-shadow:none}
 button:focus-visible,input:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
 [hidden]{display:none!important}
@@ -98,12 +98,24 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 #saveBox{background:var(--paper);color:var(--ink);max-width:min(92vw,420px);border:0;border-radius:22px;text-align:center;padding:22px}
 #saveBox::backdrop{background:#12344acc}
 .byt{min-width:44px;background:var(--ink);color:#fff;font-size:20px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vault{width:min(94vw,460px);max-height:90dvh;background:var(--paper);border:0;border-radius:24px;color:var(--ink);text-align:center;font:inherit;padding:22px;overflow-wrap:anywhere}
+#vault::backdrop{background:#102945dd}
+#vault h2{margin:0 0 12px}
+#vaultBody{display:grid;gap:12px}
+#vaultBody p{margin:0}
+#vaultBody .summary{padding:14px;background:#bceedd;border-radius:15px}
+#vaultBody button:not(.go),#files,#firstImport,#newImport{background:#ffdc73}
+#vaultBody input{padding:10px;border:2px solid var(--ink);border-radius:14px;min-height:46px}
+#vaultClose,#firstImport,#newImport,#files{margin-top:12px}
+#copyNote{background:var(--paper);padding:8px;border-radius:12px}
 </style>
+<input id="filePick" type="file" accept=".json,application/json" hidden>
+<dialog id="vault" aria-labelledby="vaultTitle"><h2 id="vaultTitle"></h2><div id="vaultBody"></div><button id="vaultClose">Avbryt</button></dialog>
 <dialog id="saveBox" aria-labelledby="saveMsg"><p id="saveMsg"></p><button class="go" id="saveTry"></button></dialog>
 <div class="dlg" id="dP" hidden><div role="dialog" aria-label="Välj spelare"><h1>Knasdjuren</h1>
-<div id="pv"><h2 id="pq">Vem ska spela?</h2><div id="pg"></div><button id="pe">Ändra spelare</button> <button id="fs" type="button" hidden>Helskärm</button></div>
+<p id="copyNote" hidden>Ingen ny reservkopia kunde sparas. Kontrollera ledigt utrymme.</p><div id="pv"><h2 id="pq">Vem ska spela?</h2><div id="pg"></div><button id="pe">Ändra spelare</button> <button id="fs" type="button" hidden>Helskärm</button> <button id="newImport">Importera ny spelare</button></div>
 <div id="pw2" hidden><h2 id="wq"></h2><div id="wg"></div><button id="wy" class="go">Ja</button> <button id="wn">Nej, någon annans</button></div>
-<form id="pf" hidden><h2 id="pt"></h2><input id="pn" aria-label="Spelarens namn" maxlength="12" autocomplete="off" placeholder="Namn"><button id="po" class="go">Klar</button> <button id="pc" type="button">Avbryt</button> <button id="pd" type="button">Ta bort</button><p style="margin:16px 0 0"><button id="pz" type="button">Börja om från början</button> <button id="pb" type="button">Hämta tillbaka</button></p></form></div></div>
+<form id="pf" hidden><h2 id="pt"></h2><input id="pn" aria-label="Spelarens namn" maxlength="12" autocomplete="off" placeholder="Namn"><button id="po" class="go">Klar</button> <button id="pc" type="button">Avbryt</button> <button id="pd" type="button">Ta bort</button><p style="margin:16px 0 0"><button id="pz" type="button">Börja om från början</button> <button id="pb" type="button">Hämta tillbaka</button> <button type="button" id="files">Sparfiler</button></p><button id="firstImport" type="button" hidden>Importera ny spelare</button></form></div></div>
 <div class="dlg" id="dList" hidden><div role="dialog" aria-label="Mina djur"><h2>Mina djur</h2><div id="list"></div><button id="nyt" class="go">Nytt djur från ursörjan</button> <button id="stang">Stäng</button></div></div>
 <div class="dlg" id="dW" hidden><div role="dialog" aria-label="Världar"><h2>Vart vill du resa?</h2><div id="ww"></div><button id="wx">Stäng</button></div></div>
 <div class="dlg" id="newP" hidden><div role="dialog" aria-label="Ny del"><h2 id="nt"></h2><canvas id="nc"></canvas><p>Den finns nu när du bygger.</p><button id="nok" class="go">Toppen!</button></div></div>
@@ -128,7 +140,9 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 #lab button{background:#ffdc73;padding:10px 13px}
 #lab button:disabled{opacity:.65;cursor:default}
 #lab .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px auto}
-#lab .tiles button{background:#cfefe6;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}
+#lab .meadow{width:min(100%,530px);border-radius:20px}
+#lab .counts,#lab #meadowOpen{background:#bfeedd;padding:10px;border-radius:16px}
+#lab .tiles button{background:#cfefe6;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;min-width:44px;overflow-wrap:anywhere}
 #lab .tiles button:nth-child(3n+2){background:#ffe5a0}
 #lab .tiles button:nth-child(3n){background:#dcd7ff}
 #lab .tiles b{font-size:42px}
@@ -338,8 +352,10 @@ function loadPlayers(){
 const pending=new Map();
 function flush(){
  try{
-  for(const [k,data] of pending){
-   localStorage.setItem(k,data);pending.delete(k)
+  for(const [k,{data,id,count}] of pending){
+   const before=id?localStorage.getItem(k):null;
+   localStorage.setItem(k,data);pending.delete(k);
+   if(id&&before!==null&&before!==data)snapshot(id,before,count)
   }
   return true
  }catch{
@@ -347,11 +363,13 @@ function flush(){
   return false
  }
 }
-function writeGame(k,data){pending.set(k,JSON.stringify(data));return flush()}
-const saveP=()=>writeGame('knasdjur-sp',players);
+function saveP(){
+ pending.set('knasdjur-sp',{data:JSON.stringify(players)});return flush()
+}
 function save(){
  S.cur=cr.id;showS();
- return !me||writeGame(key(me),S)
+ if(!me)return true;
+ pending.set(key(me),{data:JSON.stringify(S),id:me,count:S.list.length});return flush()
 }
 // Rita djur
 function pos(c,p){const n=c.sp[p.i];return[n.x+p.dx*n.r,n.y+p.dy*n.r]}
@@ -460,8 +478,8 @@ function npcs(i){const f=seed(77+i*991);for(let j=0;j<26*(WS[i].sea?2:1);j++)f()
 const mixC=(a,b)=>'#'+[1,3,5].map(i=>Math.round((parseInt(a.substr(i,2),16)+parseInt(b.substr(i,2),16))/2).toString(16).padStart(2,'0')).join('');
 const GR=[['ögon',d=>d.k==='o'],['mun',d=>d.k==='m'],['ben',d=>!!d.leg],['armar',d=>d.k==='b'&&!d.leg],['vingar',d=>d.k==='v'],['huvudprydnad',d=>d.k==='e'],['rygg och svans',d=>d.k==='r']];
 function child(A,B){const P2=[A,B],got=[[],[]],c={id:'d'+Date.now()+Math.floor(Math.random()*999),ps:[]};let n;
- GR.forEach(([name,f])=>{const h=P2.map(k=>k.ps.filter(p=>f(D[p.t])));let w=Math.random()<.5?0:1;if(!h[w].length&&h[1-w].length&&Math.random()<.75)w=1-w;if(got[w].length>2&&!got[1-w].length&&h[1-w].length)w=1-w;if(h[w].length){c.ps.push(...copy(h[w]));got[w].push(name)}});
- c.ps=c.ps.slice(0,40);const q=Math.random();if(q<.5)c.sp=A.sp.map((a,i)=>({x:(a.x+B.sp[i].x)/2,y:(a.y+B.sp[i].y)/2,r:(a.r+B.sp[i].r)/2}));else{const w=q<.75?0:1;c.sp=copy(P2[w].sp);got[w].push('kropp')}
+ GR.forEach(([name,f])=>{const h=P2.map(k=>k.ps.filter(p=>f(D[p.t])));let w=Math.random()<.5?0:1;if(!h[w].length&&h[1-w].length&&Math.random()<.75)w=1-w;if(got[w].length>2&&!got[1-w].length&&h[1-w].length)w=1-w;if(h[w].length&&c.ps.length<40){c.ps.push(...copy(h[w].slice(0,40-c.ps.length)));got[w].push(name)}});
+ const q=Math.random();if(q<.5)c.sp=A.sp.map((a,i)=>({x:(a.x+B.sp[i].x)/2,y:(a.y+B.sp[i].y)/2,r:(a.r+B.sp[i].r)/2}));else{const w=q<.75?0:1;c.sp=copy(P2[w].sp);got[w].push('kropp')}
  const w=got[0].length<=got[1].length?0:1,m=Math.random();c.a=m<.25?mixC(A.a,B.a):P2[w].a;if(m>=.25)got[w].push('färg');c.b=P2[1-w].b;if(c.b===c.a)c.b=P2[w].b===c.a?shade(c.a,.55):P2[w].b;n=Math.random()<.5?0:1;c.pat=P2[n].pat;if(c.pat!=='none')got[n].push('mönster');
  const u=A.name.slice(0,Math.ceil(A.name.length/2)),v=B.name.slice(Math.floor(B.name.length/2)).toLowerCase();c.name=(u+v).slice(0,14);if(c.name===A.name||c.name===B.name)c.name=pick(SY)+v.slice(-3);
  let sur='';if(Math.random()<.25&&c.ps.length<40){const t=pick(Object.keys(D).filter(t=>!D[t].lock&&!D[t].quiz&&'ver'.includes(D[t].k)&&!c.ps.some(p=>p.t===t)));const h=D[t].back?[0,-.9,-.3]:t==='mane'?[4,0,-.4]:t==='mantel'?[3,-.1,-.75]:t==='scarf'?[4,-.6,.4]:t==='glas'?[4,.2,-.3]:HOME[D[t].k];c.ps.push(part(t,...h));sur=D[t].n}
@@ -591,8 +609,8 @@ function build(){const c=g,b=box(cr);gy=H*(H<420?.78:.8);const top=W<700?178:72,
  for(const p of poof){p.l-=.05;E(c,p.x,p.y,40*(1-p.l)+10,40*(1-p.l)+10,`rgba(255,255,255,${Math.max(0,p.l)})`)}poof=poof.filter(p=>p.l>0);c.restore()}
 // Ursörjan
 const UP={gissel:['Svans','Simmar fortare','tail'],tagg:['Taggar','Skyddar mot stora','spike'],mun:['Sugmun','Drar till sig mat','tongue'],oga:['Fler ögon','Ser längre bort','tri'],cil:['Flimmerhår','Svänger snabbt','fur'],mage:['Stor mage','Små celler mättar mer',''],van:['Cellvän','En kompis som äter åt dig',''],klibb:['Klibbig hinna','Bromsar stora celler',''],lys:['Lyskärna','Lockar till sig mat','']},UM={trad:['Långa trådar','Når mat längre bort',''],puls:['Stark puls','Simmar fortare',''],brann:['Bränntrådar','Skyddar mot stora',''],glod:['Glöd','Lockar till sig mat',''],hatt:['Stor klocka','Allt mättar mer',''],mvan:['Manetvän','En kompis som äter åt dig',''],gele:['Geléhud','Bromsar stora maneter',''],snurr:['Snurrkant','Svänger snabbt','']},UB={benm:['Starka muskler','Slingrar fortare',''],antenn:['Känselspröt','Når mat längre bort',''],klor:['Taggborst','Skyddar mot stora',''],skalv:['Seg hud','Bromsar stora kryp',''],stjartf:['Platt svans','Svänger snabbt',''],glans:['Glittrig hud','Lockar till sig mat',''],sil:['Silmun','Allt mättar mer',''],kvan:['Maskvän','En kompis som äter åt dig','']},UA={simh:['Simfötter','Simmar fortare',''],tung:['Lång tunga','Når mat längre bort',''],gift:['Giftprickar','Skyddar mot stora',''],slem:['Slem','Bromsar stora djur',''],hoppb:['Hoppben','Svänger snabbt',''],kam:['Vacker kam','Lockar till sig mat',''],gap:['Stort gap','Allt mättar mer',''],lvan:['Grodvän','En kompis som äter åt dig','']},EF={fast:['gissel','fena','puls','benm','simh'],lure:['lys','glod','prick','glans','kam'],reach:['mun','lampa','trad','antenn','tung'],shield:['tagg','horn','skal','brann','klor','gift'],slow:['klibb','black','gele','skalv','slem'],turn:['cil','segel','snurr','stjartf','hoppb'],mate:['van','mvan','stim','kvan','lvan'],rich:['kaft','hatt','sil','gap']},ef=k=>S.soup.up.reduce((n,u)=>n+(EF[k].includes(u)?(OPT()[u]?1:.35):0),0),INF={.25:['Cellflocken','Samla cellerna i guldringar!','I cellflocken','Tillsammans!','Ibland sitter celler ihop efter att de delat sig. I ett djur har olika celler olika jobb.'],
-1.5:['Grundviken','Stanna i guldringen och vila på fenorna!','I grundviken','Fenor med ben inuti!','För 375 miljoner år sedan levde fisken Tiktaalik. Den kunde stötta sig på sina starka fenor.'],
-0:['Ursörjan','Håll fingret dit du vill simma. Ät prickar och stanna i solen!','I ursörjan'],.5:['Manethavet','Ät prickar och simma genom guldringarna!','I manethavet','Många celler blev ett djur!','Livets träd har många grenar. Nu provar du maneternas gren. En manet har muskler men inga ben!'],.75:['Havsbottnen','Ät prickar och stanna i guldringen för att gräva!','På havsbottnen','Du blev en urmask!','Nu byter vi gren! Små djur med mjuk kropp grävde gångar i havets botten. En del spår finns kvar än i dag.'],1:['Urhavet','Ät räkor och följ fiskarna i guldringar!','I urhavet','Du blev en fisk!','För över 500 miljoner år sedan simmade tidiga fiskar i havet. En böjlig stav i kroppen gav stöd. Den kallas ryggsträng.'],2:['Sumpen','Fånga flugor och hitta bladen i guldringar!','I sumpen','Fyra ben!','Under många miljoner år utvecklades fenor till ben på en gren av fiskarnas släktträd. De första fötterna användes i vatten!']},OPT=()=>({0:UP,.25:colonyParts,1.5:shoalParts,.5:UM,.75:UB,1:UF,2:UA})[S.soup.st||0],DR=st=>({0:cellD,.25:colonyD,1.5:lobeD,.5:jellyD,.75:wormD,1:fishD,2:amphD})[st||0],UF={fena:['Stor fena','Simmar ännu fortare','fin'],horn:['Horn','Skrämmer stora fiskar','horn'],lampa:['Lampa','Lockar till sig mat','ant'],kaft:['Storkäft','Allt mättar mer','fang'],skal:['Pansar','Tål stötar från stora','shell'],segel:['Segelfena','Svänger snabbt','sail'],stim:['Fiskstim','Kompisar som äter åt dig',''],black:['Bläck','Bromsar stora fiskar',''],prick:['Lysprickar','Lockar till sig mat','']},DEEP=1700,NEZ={.25:[20,26,32,38,44],1.5:[30,36,42,48,54],0:[16,22,28,34,40,46],.5:[22,28,34,40,46],.75:[24,30,36,42,48,54],1:[26,32,38,44,50,56],2:[28,34,40,46,52,58]},SQ=[0,.25,.5,.75,1,1.5,2],deep=()=>S.soup&&(S.soup.st===.5||S.soup.st===1),NE=()=>NEZ[S.soup.st||0],ZO=[1,1.25,1.5,1.75,2,2.25],need=()=>NE()[S.soup.lv]||46;
+1.5:['Grundviken','Stanna i guldringen och vila på fenorna!','I grundviken','Fenor med ben inuti!','För omkring 375 miljoner år sedan levde fisken Tiktaalik. Den kunde stötta sig på sina starka fenor.'],
+0:['Ursörjan','Håll fingret dit du vill simma. Ät prickar och stanna i solen!','I ursörjan'],.5:['Manethavet','Ät prickar och simma genom guldringarna!','I manethavet','Besök maneternas gren!','Livets träd har många grenar. Nu provar du maneternas gren. En manet har muskler men inga ben!'],.75:['Havsbottnen','Ät prickar och stanna i guldringen för att gräva!','På havsbottnen','Vi byter gren!','Nu följer vi en mask. Små djur med mjuk kropp grävde gångar i havets botten. En del spår finns kvar än i dag.'],1:['Urhavet','Ät räkor och följ fiskarna i guldringar!','I urhavet','På fiskarnas gren','För över 500 miljoner år sedan simmade tidiga fiskar i havet. En böjlig stav i kroppen gav stöd. Den kallas ryggsträng.'],2:['Sumpen','Fånga flugor och hitta bladen i guldringar!','I sumpen','Fyra ben!','Under många generationer utvecklades fenor till ben hos en grupp fiskar. Många tidiga fyrfotadjur använde fötterna i vatten.']},OPT=()=>({0:UP,.25:colonyParts,1.5:shoalParts,.5:UM,.75:UB,1:UF,2:UA})[S.soup.st||0],DR=st=>({0:cellD,.25:colonyD,1.5:lobeD,.5:jellyD,.75:wormD,1:fishD,2:amphD})[st||0],UF={fena:['Stor fena','Simmar ännu fortare','fin'],horn:['Horn','Skrämmer stora fiskar','horn'],lampa:['Lampa','Lockar till sig mat','ant'],kaft:['Storkäft','Allt mättar mer','fang'],skal:['Pansar','Tål stötar från stora','shell'],segel:['Segelfena','Svänger snabbt','sail'],stim:['Fiskstim','Kompisar som äter åt dig',''],black:['Bläck','Bromsar stora fiskar',''],prick:['Lysprickar','Lockar till sig mat','']},DEEP=1700,NEZ={.25:[20,26,32,38,44],1.5:[30,36,42,48,54],0:[16,22,28,34,40,46],.5:[22,28,34,40,46],.75:[24,30,36,42,48,54],1:[26,32,38,44,50,56],2:[28,34,40,46,52,58]},SQ=[0,.25,.5,.75,1,1.5,2],deep=()=>S.soup&&(S.soup.st===.5||S.soup.st===1),NE=()=>NEZ[S.soup.st||0],ZO=[1,1.25,1.5,1.75,2,2.25],need=()=>NE()[S.soup.lv]||46;
 // Två nya grenar. Gamla sparningar använder fortfarande sina ursprungliga st.
 const colonyParts={
  band:['Cellband','Drar in mat',''],flock:['Systergrupp','En grupp hjälper dig',''],
@@ -705,8 +723,27 @@ function other(o,k,v){o.k=k;o.r=c0()*k*(.85+Math.random()*.3);o.c=pick(FC);o.p=M
 function cbar(){$('cbar').style.width=(NE().slice(0,S.soup.lv).reduce((a,b)=>a+b,0)+S.soup.n)/NE().reduce((a,b)=>a+b,0)*100+'%'}
 function eatC(c,x,y,k){const q=S.soup;k*=1+.25*ef('rich');q.n+=k;q.ts[c]=(q.ts[c]||0)+k;ce.eat=.3;puff(x,y,c,6*k);snd(420+q.n*22,700+q.n*30);
  if(q.n>=need()){q.n=0;if(q.lv>=NE().length-1){next();return}q.lv++;snd(400,1300);puff(ce.x,ce.y,'#ffffff',24);if(ce.o.length<10){const o={};other(o,q.lv%2?1.9:1.5,view());ce.o.push(o)}choose()}save();cbar()}
-function choose(){tgt=null;keys={};const p=$('pk');p.textContent='';const O=OPT();for(const k of Object.keys(O).filter(k=>!S.soup.up.includes(k)).sort(()=>Math.random()-.5).slice(0,3)){const b=document.createElement('button'),c=document.createElement('canvas'),m=document.createElement('small');m.textContent=O[k][1];b.append(c,O[k][0],m);b.onclick=()=>{S.soup.up.push(k);S.soup.pk++;save();$('pick').hidden=true;snd(500,900);say(({0:['','Du får samma färg som maten du äter mest!','Ta en stjärnbubbla så händer något!','Nu kommer det fler stora. Akta dig!','Du börjar bli en riktigt stor cell!','Snart får du sällskap!'],.5:['','Simma ner och titta på botten!','Akta dig för de stora maneterna!','Nu har du tusentals celler!','Snart provar vi en annan gren!'],.75:['','Slingra över sanden och leta mat!','Akta dig för krypen med klor!','Du slingrar dig så bra!','Svansen börjar likna en fiskstjärt!','Snart får du fenor!'],1:['','Akta dig för de stora fiskarna!','Simma upp till ytan och titta!','Din fisk blir starkare och starkare!','Fenor hjälper dig att styra!','Snart når du grundare vatten!'],2:['','Benen växer lite för varje steg!','Akta dig för de stora ödlorna!','Nu kan du nästan gå!','Svansen blir kortare!','Snart är du redo för land!'],.25:['','Celler kan hjälpas åt!','Små hår kan slå som åror.','Hitta tre celler i guldringar!','Snart provar vi maneternas gren!'],1.5:['','Starka fenor ger stöd.','Med stjärten kan du ta fart!','Prova att vila i en guldring.','Snart är du i sumpen!']})[S.soup.st||0][S.soup.lv]||'')};p.append(b);const g2=fit(c,120,110);g2.translate(k==='gissel'?78:60,S.soup.st?62:55);DR(S.soup.st)(g2,30,topC()[0],topC()[1],[k],1,0,{t:1,blink:false})}$('pick').hidden=false}
-function line(n,k){const c=fit($('tl'),420,74),q=topC2;c.lineWidth=5;c.strokeStyle='#12344a33';c.beginPath();c.moveTo(30,38);c.lineTo(390,38);c.stroke();for(let i=0;i<=SQ.length;i++){const x=28+i*364/SQ.length;c.save();c.globalAlpha=1;E(c,x,38,24,24,i===n?'#ffce4a':i<n?'#ffe9a8':'#eee3c8');c.globalAlpha=i<=n?1:.28;c.translate(x,SQ[i]===.5?33:38);c.scale(.83,.83);if(i<SQ.length)DR(SQ[i])(c,SQ[i]?14:17,q[0],q[1],[],1,0,{t:1,blink:false,g:1});else if(k){const b=box(k),s=Math.min(48/(b.b-b.a),38/(b.g-b.t));c.translate(-(b.a+b.b)/2*s,18);c.scale(s,s);drawC(c,k,{t:1})}else{c.scale(.16,.16);c.translate(0,110);drawC(c,START,{t:1})}c.restore()}}
+function choose(){tgt=null;keys={};const p=$('pk');p.textContent='';const O=OPT();for(const k of Object.keys(O).filter(k=>!S.soup.up.includes(k)).sort(()=>Math.random()-.5).slice(0,3)){const b=document.createElement('button'),c=document.createElement('canvas'),m=document.createElement('small');m.textContent=O[k][1];b.append(c,O[k][0],m);b.onclick=()=>{S.soup.up.push(k);S.soup.pk++;save();$('pick').hidden=true;snd(500,900);say(({0:['','Du får samma färg som maten du äter mest!','Ta en stjärnbubbla så händer något!','Nu kommer det fler stora. Akta dig!','Du börjar bli en riktigt stor cell!','Snart får du sällskap!'],.5:['','Simma ner och titta på botten!','Akta dig för de stora maneterna!','Nu har du tusentals celler!','Snart provar vi en annan gren!'],.75:['','Slingra över sanden och leta mat!','Akta dig för krypen med klor!','Du slingrar dig så bra!','Se spåren efter masken!','Snart besöker vi fiskarnas gren!'],1:['','Akta dig för de stora fiskarna!','Simma upp till ytan och titta!','Din fisk blir starkare och starkare!','Fenor hjälper dig att styra!','Snart når du grundare vatten!'],2:['','Nu följer du ett grodyngel som växer!','Akta dig för de stora ödlorna!','Nu kan du nästan gå!','Ynglet blir en groda. Det kallas metamorfos!','Snart är du redo för land!'],.25:['','Celler kan hjälpas åt!','Små hår kan slå som åror.','Hitta tre celler i guldringar!','Snart provar vi maneternas gren!'],1.5:['','Starka fenor ger stöd.','Med stjärten kan du ta fart!','Prova att vila i en guldring.','Snart är du i sumpen!']})[S.soup.st||0][S.soup.lv]||'')};p.append(b);const g2=fit(c,120,110);g2.translate(k==='gissel'?78:60,S.soup.st?62:55);DR(S.soup.st)(g2,30,topC()[0],topC()[1],[k],1,0,{t:1,blink:false})}$('pick').hidden=false}
+function line(n,k){
+ const c=fit($('tl'),420,128),q=topC2;
+ const stops=[[26,76],[85,76],[150,29],[214,29],[231,95],[292,95],[350,95],[397,29]];
+ c.lineCap='round';
+ L(c,'M26 76H121Q148 76 150 29M121 76Q137 95 175 95H350M175 95Q214 86 214 29','#85b9a7',6);
+ for(const x of [121,175])E(c,x,x===121?76:95,6,6,'#26796b');
+ c.fillStyle=INK;c.textAlign='center';c.font='bold 14px system-ui';
+ c.fillText('Fantasi',390,71);
+ for(const [i,[x,y]] of stops.entries()){
+  c.save();
+  if(i===n)E(c,x,y,26,26,INK);
+  E(c,x,y,22,22,i===n?'#ffce4a':i<n?'#ffe9a8':'#eee3c8');
+  c.globalAlpha=i<=n?1:.4;c.translate(x,y);c.scale(.8,.8);
+  if(i<SQ.length)DR(SQ[i])(c,SQ[i]?14:17,q[0],q[1],[],1,0,{t:1,blink:false,g:1});
+  else if(k){const b=box(k),s=Math.min(45/(b.b-b.a),36/(b.g-b.t));c.translate(-(b.a+b.b)/2*s,18);c.scale(s,s);drawC(c,k,{t:1})}
+  else{c.scale(.16,.16);c.translate(0,110);drawC(c,START,{t:1})}
+  c.restore()
+ }
+ $('tl').setAttribute('aria-label','Reskarta. '+(n===SQ.length?'Fantasidjur':INF[SQ[n]][0])+'. Maneter, maskar och fiskar på skilda grenar.')
+}
 let topC2=['#22b8b0','#ffc02e'];
 function next(){lastStage=SQ.indexOf(S.soup.st||0);resetSkip();ce.goal=null;const q=S.soup;if(q.st===2){land();return}q.st=SQ[SQ.indexOf(q.st||0)+1];q.finds=q.lv=q.n=q.pk=0;tgt=null;keys={};save();const c=fit($('lc'),240,180);c.translate(128,92);DR(q.st)(c,58,topC()[0],topC()[1],q.up,1,0,{t:1,blink:false});
  $('lh').textContent=INF[q.st][3];$('lp').textContent=INF[q.st][4];topC2=topC();line(SQ.indexOf(q.st));$('lok').textContent='Vidare!';$('land').hidden=false;snd(300,1400)}
@@ -714,8 +751,10 @@ function land(){const q=S.soup,[a,b]=topC(),c=rnd();c.a=a;c.b=b;c.pat='belly';c.
  if(q.up.includes('sol'))c.pat='stars';
  if(q.up.includes('lob'))c.ps.push(part('fin',3,.1,.5,.85));
  if(q.up.includes('gissel')||q.up.includes('roder'))c.ps.unshift(part('tail',0,-.9,-.3,1.1));if(q.up.includes('tagg'))c.ps.push(part('spike',2,0,-.95));if(q.up.includes('skal')||q.up.includes('platta'))c.ps.push(part('shell',1,.1,-.95,.8));if(q.up.includes('segel'))c.ps.push(part('sail',2,.1,-.95));if(q.up.includes('cil')&&!q.up.includes('platta')&&!q.up.includes('skal')&&!q.up.includes('segel'))c.ps.push(part('fur',1,0,-.9,.8));if(q.up.includes('mage')||q.up.includes('gap'))c.sp[2].r+=14;if(q.up.includes('klor')&&!q.up.includes('tagg'))c.ps.push(part('spike',0,-.1,-.95));if(q.up.includes('hoppb')||!q.up.includes('simh'))for(const p of c.ps)if(p.t==='web')p.t=q.up.includes('hoppb')?'frog':'paw';if(q.up.includes('gift'))c.pat='dots';if(q.up.includes('glans'))c.pat='stars';if(q.up.includes('antenn'))c.ps.push(part('pear',4,-.5,-.85));if(q.up.includes('kam')&&!q.up.includes('segel'))c.ps.push(part('sail',2,-.1,-.95));if(q.up.includes('horn'))c.ps.push(part('horn',4,-.3,-.9));if(q.up.includes('lampa'))c.ps.push(part('ant',4,-.1,-.95));if(q.up.includes('fena'))c.ps.push(part('fin',q.up.includes('tagg')?1:2,-.2,-.9,1.2));
- $('lh').textContent='Upp på land!';$('lp').textContent='Groddjur, fåglar och människor har en gemensam släkting långt tillbaka. Nu börjar fantasin! Hur ska ditt djur bli?';$('lok').textContent='Bygg djuret!';
- topC2=[a,b];line(SQ.length,c);S.soup=null;tgt=null;keys={};hist=[];pl=null;if(S.list.length>=30)S.list.pop();setCr(c);thumb($('lc'),c,240,180);$('land').hidden=false;snd(300,1400)}
+ $('lh').textContent='Upp på land!';$('lp').textContent='Ett yngel blir en groda under sitt liv. Evolution är när ärftliga egenskaper i en grupp ändras över generationer. Nu får du fantisera!';$('lok').textContent='Bygg djuret!';
+ // En äldre påbörjad resa kan sluta i ett redan fullt stall. Behåll även det nya djuret.
+ if(S.list.length>=30)$('lp').textContent='Fullt i stallet! Alla djur sparas. Gör plats innan du startar en ny resa.';
+ topC2=[a,b];line(SQ.length,c);S.soup=null;tgt=null;keys={};hist=[];pl=null;setCr(c);thumb($('lc'),c,240,180);$('land').hidden=false;snd(300,1400)}
 $('lok').onclick=()=>{$('land').hidden=true;go(S.soup?'cell':'build')};
 let skipTimer;
 function resetSkip(){
@@ -846,7 +885,7 @@ addEventListener('keydown',e=>{if(mode!=='build'&&e.key.startsWith('Arrow')){key
 const size=k=>()=>{if(!sel)return;push();if(sel.p)sel.p.s=clamp(sel.p.s*k,.45,2.4);else cr.sp[sel.n].r=clamp(cr.sp[sel.n].r*k,16,95);save();snd(k>1?400:300)};
 $('big').onclick=size(1.18);$('small').onclick=size(1/1.18);$('rot').onclick=()=>{if(sel&&sel.p){push();sel.p.a+=Math.PI/8;save();snd(350)}};
 $('del').onclick=()=>{if(sel&&sel.p){push();const[x,y]=pos(cr,sel.p);poof.push({x,y,l:1});cr.ps=cr.ps.filter(q=>q!==sel.p);sel=null;tools();save();snd(160)}};
-$('cop').onclick=()=>{if(sel&&sel.p&&cr.ps.length<40){push();const q={...copy(sel.p)};q.dx=clamp(q.dx+(q.dx>.4?-.3:.3),-.95,.95);cr.ps.push(q);sel={p:q};tools();save();snd(480)}};
+$('cop').onclick=()=>{if(sel&&sel.p&&cr.ps.length>=40){say('Nu är djuret fullt av delar!');return}if(sel&&sel.p){push();const q={...copy(sel.p)};q.dx=clamp(q.dx+(q.dx>.4?-.3:.3),-.95,.95);cr.ps.push(q);sel={p:q};tools();save();snd(480)}};
 $('undo').onclick=()=>{const h=hist.pop();if(h){const prev=JSON.parse(h);prev.growth=cr.growth;setCr(prev);snd(240)}else say('Det finns inget att ångra.')};
 $('rnd').onclick=()=>{push();const c=rnd();c.id=cr.id;c.name=cr.name;setCr(c);items();snd(300,900)};
 $('name').oninput=e=>{cr.name=e.target.value||'Djuret';save()};$('name').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
@@ -854,7 +893,7 @@ function go(m,i=0){mode=m;sel=null;drag=null;tools();const b=m==='build';$('tray
 $('play').onclick=()=>{snd(400,900);go('play',wi)};$('back').onclick=()=>go('build');$('wx').onclick=()=>$('dW').hidden=true;$('vw').onclick=()=>{tgt=null;$('ww').innerHTML=WS.map((q,i)=>`<button class="w" data-w="${i}" aria-pressed="${i===wi}" style="background:radial-gradient(circle at 74% 26%,${q.sun} 13px,transparent 14px),radial-gradient(ellipse at 30% 100%,${q.mid} 46%,transparent 47%),linear-gradient(${q.sky[0]},${q.sky[1]})"><span>${q.n}<small>Ägg ${S.eggs.filter(e=>e[0]==i).length} av 3</small></span></button>`).join('');document.querySelectorAll('.w').forEach(b=>b.onclick=()=>{snd(400,800);enter(+b.dataset.w)});$('dW').hidden=false};
 const sl=()=>$('snd').textContent=S.snd?'Ljud på':'Ljud av';$('snd').onclick=()=>{S.snd=!S.snd;sl();save();snd(500)};
 $('nok').onclick=()=>$('newP').hidden=true;$('stang').onclick=()=>$('dList').hidden=true;
-function list(){const l=$('list');l.textContent='';for(const k of S.list){const d=document.createElement('div'),b=document.createElement('button'),c=document.createElement('canvas'),x=document.createElement('button');b.className='o';b.append(c,k.name);if(k.fam){const m=document.createElement('small');m.style='display:block;font-size:14px;line-height:1.2';m.textContent=(k.ung?'Unge till ':'Barn till ')+k.fam.n.join(' och ');b.append(m)}b.onclick=()=>{hist=[];pl=null;setCr(k);items();$('dList').hidden=true};x.className='x';x.textContent='Ta bort';x.onclick=()=>{if(x.textContent==='Ta bort'){x.textContent='Säkert?';setTimeout(()=>x.textContent='Ta bort',2500);return}S.list=S.list.filter(q=>q!==k);if(cr===k){hist=[];setCr(S.list[0])}save();list();items()};d.append(b);if(S.list.length>1)d.append(x);l.append(d);thumb(c,k,140,90)}}
+function list(){$('nyt').textContent=S.list.length>=30?'Fullt! Ta bort ett djur först':'Nytt djur från ursörjan';const l=$('list');l.textContent='';for(const k of S.list){const d=document.createElement('div'),b=document.createElement('button'),c=document.createElement('canvas'),x=document.createElement('button');b.className='o';b.append(c,k.name);if(k.fam){const m=document.createElement('small');m.style='display:block;font-size:14px;line-height:1.2';m.textContent=(k.ung?'Unge till ':'Barn till ')+k.fam.n.join(' och ');b.append(m)}b.onclick=()=>{hist=[];pl=null;setCr(k);items();$('dList').hidden=true};x.className='x';x.textContent='Ta bort';x.onclick=()=>{if(x.textContent==='Ta bort'){x.textContent='Säkert?';setTimeout(()=>x.textContent='Ta bort',2500);return}S.list=S.list.filter(q=>q!==k);if(cr===k){hist=[];setCr(S.list[0])}save();list();items()};d.append(b);if(S.list.length>1)d.append(x);l.append(d);thumb(c,k,140,90)}}
 $('mine').onclick=()=>{list();$('dList').hidden=false};
 $('nyt').onclick=()=>{if(S.list.length>=30){$('nyt').textContent='Fullt! Ta bort ett djur först';return}$('dList').hidden=true;S.soup=soupNew();save();go('cell')};
 function resize(){const r=$('stage').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);tools()}
@@ -866,40 +905,192 @@ const genS=n=>/[sxz]$/i.test(n)?n:n+'s';
 function who(){const p=players.find(p=>p.id===me);document.querySelectorAll('.byt').forEach(b=>b.textContent=p?p.name:'Spelare')}
 function playAs(id){const v=readP(id);if(v===undefined){unreadable();return}me=id;S=Object.assign(DEF(),v||{});if(!v)S.soup=soupNew();cr=S.list.find(c=>c.id===S.cur)||S.list[0];hist=[];pl=null;sel=null;drag=null;tgt=null;keys={};wi=0;$('name').value=cr.name;who();sl();tabs();save();for(const q of['dP','dList','newP','pick','land','dW'])$(q).hidden=true;bG=ground(cr);if(S.soup){go('cell');if(S.soup.lv>S.soup.pk)choose()}else go('build')}
 const bk=id=>'knasdjur-bak-'+id,hasB=id=>{try{return!!localStorage.getItem(bk(id))}catch(e){return false}};
-function restartProfile(id,restore){
+function restartProfile(id){
  try{
-  const old=localStorage.getItem(key(id)),backup=localStorage.getItem(bk(id));
-  if(decodeGame(old)===undefined||restore&&!decodeGame(backup))return unreadable();
-  // Skriv den andra kopian först. Behåll originalet om utrymmet tar slut.
+  const old=localStorage.getItem(key(id));
+  if(decodeGame(old)===undefined)return unreadable();
   if(old!==null)localStorage.setItem(bk(id),old);
-  try{
-   if(restore)localStorage.setItem(key(id),backup);
-   else localStorage.removeItem(key(id))
-  }catch(error){
-   if(backup!==null)localStorage.setItem(bk(id),backup);
-   throw error
-  }
+  localStorage.removeItem(key(id));lastCopy.delete(id)
  }catch{
-  problem('Det gick inte att byta sparning. Be en vuxen om hjälp.','Försök igen',()=>restartProfile(id,restore));return
+  problem('Det gick inte att börja om. Be en vuxen om hjälp.','Försök igen',()=>restartProfile(id));return
  }
  pEdit=false;playAs(id)
 }
-$('pz').onclick=()=>{const b=$('pz');if(b.textContent!=='Säkert?'){b.textContent='Säkert?';setTimeout(()=>b.textContent='Börja om från början',4000);return}restartProfile(pId,false)};
-$('pb').onclick=()=>restartProfile(pId,true);
+$('pz').onclick=()=>{const b=$('pz');if(b.textContent!=='Säkert?'){b.textContent='Säkert?';setTimeout(()=>b.textContent='Börja om från början',4000);return}restartProfile(pId)};
+// Separata nycklar för omstart, automatisk kopia och oläsbart original.
+const autoKey=id=>'knasdjur-auto-'+id, rawKey=id=>'knasdjur-original-'+id;
+const packGame=game=>({format:'KnasDjuren',version:1,date:Date.now(),game});
+const lastCopy=new Map();
+function snapshot(id,raw,count){
+ try{
+  const now=Date.now(),last=lastCopy.get(id);
+  if(last&&last.count<=count&&now-last.time<60000)return;
+  const v=decodeGame(raw);
+  if(!v)return;
+  localStorage.setItem(autoKey(id),JSON.stringify(packGame(v)));
+  lastCopy.set(id,{time:now,count})
+ }catch{
+  // En frivillig kopia får inte hindra den vanliga sparningen.
+  $('copyNote').hidden=false
+ }
+}
+function validRound(r){
+ return r&&Number.isInteger(r.topic)&&SQ[r.topic]!=null&&
+  Array.isArray(r.ids)&&r.ids.length===3&&new Set(r.ids).size===3&&
+  r.ids.every(id=>Number.isInteger(id)&&questions.has(id)&&Math.floor(id/15)===r.topic)&&
+  Number.isInteger(r.turn)&&r.turn>=0&&r.turn<=3&&
+  Number.isInteger(r.gain)&&r.gain>=0&&r.gain<=6&&
+  Array.isArray(r.rewards)&&r.rewards.length<=10&&r.rewards.every(s=>typeof s==='string'&&s.length<=180)
+}
+function validTransfer(v){
+ const color=s=>typeof s==='string'&&/^#[0-9a-f]{6}$/i.test(s);
+ const unique=(a,test)=>Array.isArray(a)&&a.every(test)&&new Set(a).size===a.length;
+ const place=s=>typeof s==='string'&&/^[0-4]-[0-2]$/.test(s);
+ if(!v||v.list.length>31||!unique(v.list.map(k=>k.id),s=>s.length>0&&s.length<100)||
+    !v.list.some(k=>k.id===v.cur)||!unique(v.un,t=>LOCK.includes(t))||
+    !unique(v.eggs,place)||!unique(v.pals,place))return false;
+ for(const k of v.list){
+  if(k.name.length>100||!color(k.a)||!color(k.b)||k.ps.length>40||
+   !k.sp.every(n=>Math.abs(n.x)<=2000&&Math.abs(n.y)<=2000&&n.r<=300)||
+   !k.ps.every(p=>typeof p.t==='string'&&p.s>0&&p.s<=5&&Math.abs(p.dx)<=10&&Math.abs(p.dy)<=10&&(!p.c||color(p.c)))||
+   (k.fam&&![...k.fam.i,...k.fam.n].every(s=>typeof s==='string')))return false
+ }
+ const z=v.quiz,q=v.soup;
+ if(z&&(!unique(z.known,id=>Number.isInteger(id)&&questions.has(id))||
+  !unique(z.prizes,k=>Object.hasOwn(shop,k)||surprises.includes(k))||
+  !Number.isInteger(z.dna)||z.dna<0||z.dna>210||
+  !Number.isInteger(z.pet)||z.pet< -1||z.pet>=exhibits.length||
+  (z.mutation!=null&&![0,1,2].includes(z.mutation))||
+  (z.round!=null&&!validRound(z.round))))return false;
+ if(q&&(!unique(q.up,k=>typeof k==='string'&&[UP,UM,UB,UF,UA,colonyParts,shoalParts].some(o=>Object.hasOwn(o,k)))||
+  typeof q.ts!=='object'||Array.isArray(q.ts)||!Object.entries(q.ts).every(([k,n])=>color(k)&&Number.isFinite(n))||
+  q.pk<0||q.pk>q.lv||q.n<0||q.n>1000||![0,1,2,3].includes(q.finds??0)))return false;
+ return true
+}
+function unpackGame(text){
+ const file=JSON.parse(text,(k,v)=>{
+  if(['__proto__','prototype','constructor'].includes(k))throw Error();
+  return v
+ });
+ if(file?.format!=='KnasDjuren'||file.version!==1||!Number.isFinite(file.date)||
+    !validTransfer(decodeGame(JSON.stringify(file.game))))throw Error();
+ return file
+}
+const vault=$('vault'),filePick=$('filePick');
+function vaultPage(title){
+ $('vaultTitle').textContent=title;$('vaultBody').replaceChildren();
+ if(!vault.open)vault.showModal();
+ vault.scrollTop=0;return $('vaultBody')
+}
+function fileError(msg){
+ const body=vaultPage('Ingen ändring gjord');
+ nodeQ('p',msg,body)
+}
+function downloadGame(raw){
+ if(raw===null)return;
+ const game=decodeGame(raw),a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([game?JSON.stringify(packGame(game)):raw],{type:'application/json'}));
+ a.download=(game?'KnasDjuren-':'Original-')+Date.now()+'.json';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function gameInfo(v){
+ if(!v)return v===null?'Tom plats':'Kan inte läsas';
+ return [v.list.length+' djur',v.eggs.length+' ägg',(v.quiz?.known.length||0)+' quizsvar',
+  (v.quiz?.dna||0)+' DNA',v.soup?INF[v.soup.st||0][0]:'Djurbygget'].join(' · ')
+}
+function previewGame(id,file,source,manual=false){
+ const v=file.game,existing=id!==null;
+ let before;
+ try{before=existing?localStorage.getItem(key(id)):null}catch{return fileError('Kunde inte läsa sparningen.')}
+ const old=decodeGame(before),body=vaultPage(source);
+ if(file.date)nodeQ('small',new Date(file.date).toLocaleString('sv-SE'),body);
+ nodeQ('p',gameInfo(v),body,'summary');
+ nodeQ('p',v.list.slice(0,4).map(k=>k.name).join(', ')+(v.list.length>4?' …':''),body);
+ const name=players.find(p=>p.id===id)?.name;
+ nodeQ('p',existing?'Ersätt spelet för '+name+'? Nuvarande spel har följande innehåll.':'Skapa en ny spelare?',body);
+ if(existing)nodeQ('p',gameInfo(old),body);
+ const input=existing?null:nodeQ('input','',body);
+ if(input){input.placeholder='Spelarens namn';input.maxLength=12;input.setAttribute('aria-label','Spelarens namn')}
+ else nodeQ('small',old===undefined?'Det oläsbara originalet sparas separat.':'Nuvarande spel sparas som '+(manual?'omstartskopia.':'automatisk kopia.'),body);
+ const confirm=buttonQ(body,existing?'Ja, ersätt spelet':'Skapa spelare',()=>{
+  if(input&&!input.value.trim()){input.focus();return}
+  try{
+   if(!existing){
+    if(players.length>=6)return fileError('Alla sex spelarplatser är upptagna.');
+    const newId=String(Date.now());
+    if(localStorage.getItem(key(newId))!==null)throw Error();
+    const nextPlayers=[...players,{id:newId,name:input.value.trim(),ok:1}];
+    localStorage.setItem(key(newId),JSON.stringify(v));
+    try{localStorage.setItem('knasdjur-sp',JSON.stringify(nextPlayers))}
+    catch(e){localStorage.removeItem(key(newId));throw e}
+    players=nextPlayers;id=newId
+   }else{
+    if(localStorage.getItem(key(id))!==before)return fileError('Spelet har ändrats. Öppna förhandsvisningen igen.');
+    const dest=old===undefined?rawKey(id):manual?bk(id):autoKey(id);
+    const prior=localStorage.getItem(dest);
+    if(old===undefined&&prior!==null&&prior!==before)return fileError('Det finns redan ett annat oläsbart original. Exportera filen till en ny spelplats i stället.');
+    if(before!==null)localStorage.setItem(dest,old&&dest===autoKey(id)?JSON.stringify(packGame(old)):before);
+    try{localStorage.setItem(key(id),JSON.stringify(v))}
+    catch(e){if(prior!==null)localStorage.setItem(dest,prior);throw e}
+    lastCopy.set(id,{time:Date.now(),count:v.list.length})
+   }
+  }catch{return fileError('Kunde inte spara. Kontrollera ledigt utrymme och försök igen.')}
+  vault.close();pEdit=false;playAs(id)
+ });
+ confirm.id='applyGame';confirm.className='go'
+}
+function openVault(){
+ try{
+  const id=pId,body=vaultPage('Sparfiler'),raw=localStorage.getItem(key(id)),v=decodeGame(raw);
+  nodeQ('p',gameInfo(v),body,'summary');
+  if(raw!==null)buttonQ(body,v?'Exportera spel':'Ladda ned oläsbart original',()=>downloadGame(raw)).id='exportGame';
+  const original=localStorage.getItem(rawKey(id));
+  if(original!==null)buttonQ(body,'Ladda ned sparat original',()=>downloadGame(original));
+  const copy=localStorage.getItem(autoKey(id));
+  if(copy)buttonQ(body,'Visa automatisk kopia',()=>{
+   try{previewGame(id,unpackGame(copy),'Automatisk kopia')}catch{fileError('Kopian kan inte läsas.')}
+  }).id='autoGame';
+  else nodeQ('small','Ingen automatisk kopia ännu.',body);
+  buttonQ(body,'Importera från fil',()=>pickGame(id)).id='replaceGame';
+  nodeQ('small','Filen innehåller dina djur och deras namn. Förvara den privat.',body)
+ }catch{fileError('Kunde inte läsa lagringen.')}
+}
+function pickGame(id){
+ filePick.value='';
+ filePick.onchange=async()=>{
+  const file=filePick.files[0];if(!file)return;
+  vaultPage('Läser fil …');
+  try{
+   if(file.size>2000000)throw Error();
+   const data=unpackGame(await file.text());
+   if(vault.open)previewGame(id,data,'Sparfil')
+  }catch{if(vault.open)fileError('Välj en hel JSON-fil exporterad från KnasDjuren.')}
+ };
+ filePick.click()
+}
+$('vaultClose').onclick=()=>vault.close();
+$('newImport').onclick=$('firstImport').onclick=()=>pickGame(null);
+$('files').onclick=openVault;
+$('pb').onclick=()=>{
+ try{
+  const game=decodeGame(localStorage.getItem(bk(pId)));if(!game)throw Error();
+  previewGame(pId,{game},'Före omstart',true)
+ }catch{fileError('Omstartskopian kan inte läsas.')}
+};
 function pics(){const e=$('wg');e.textContent='';for(const k of readP('1').list.slice(-4)){const c=document.createElement('canvas');e.append(c);thumb(c,k,130,96)}}
 let own=null;
 function pAsk(p){own=p;$('pv').hidden=$('pf').hidden=true;$('pw2').hidden=false;$('wq').textContent='Är de här djuren '+genS(p.name)+'?';$('wn').textContent='Nej, någon annans';pics()}
 $('wy').onclick=()=>{own.id='1';own.ok=1;if(!players.includes(own))players.push(own);saveP();playAs('1')};
 $('wn').onclick=()=>{$('pw2').hidden=true;pForm('?','Vem har byggt dem?')};
-function pForm(id,t){pId=id;$('pw2').hidden=true;$('pv').hidden=true;$('pf').hidden=false;$('pt').textContent=t;$('pn').value=(players.find(p=>p.id===id)||{}).name||'';$('pd').hidden=$('pz').hidden=!pEdit;$('pz').textContent='Börja om från början';$('pb').hidden=!pEdit||!hasB(id);$('pd').textContent='Ta bort';$('pc').hidden=!players.length||id==='?'}
-function pShow(){tgt=null;keys={};$('dP').hidden=false;$('pw2').hidden=true;const p1=players.find(p=>p.id==='1');if(p1&&!p1.ok&&readP('1')){pEdit=false;pAsk(p1);return}if(!players.length){pEdit=false;pForm(null,'Vad heter du?');return}
+function pForm(id,t){$('files').hidden=!pEdit||!id;$('firstImport').hidden=players.length>0||id!==null;pId=id;$('pw2').hidden=true;$('pv').hidden=true;$('pf').hidden=false;$('pt').textContent=t;$('pn').value=(players.find(p=>p.id===id)||{}).name||'';$('pd').hidden=$('pz').hidden=!pEdit;$('pz').textContent='Börja om från början';$('pb').hidden=!pEdit||!hasB(id);$('pd').textContent='Ta bort';$('pc').hidden=!players.length||id==='?'}
+function pShow(){$('newImport').hidden=pEdit||players.length>=6;tgt=null;keys={};$('dP').hidden=false;$('pw2').hidden=true;const p1=players.find(p=>p.id==='1');if(p1&&!p1.ok&&readP('1')){pEdit=false;pAsk(p1);return}if(!players.length){pEdit=false;pForm(null,'Vad heter du?');return}
  $('pv').hidden=false;$('pf').hidden=true;$('pq').textContent=pEdit?'Vem vill du ändra?':'Vem ska spela?';$('pe').textContent=pEdit?'Klar':'Ändra spelare';const e=$('pg');e.textContent='';
- for(const p of players){const v=readP(p.id),b=document.createElement('button'),c=document.createElement('canvas'),m=document.createElement('small'),k=v&&(v.list.find(x=>x.id===v.cur)||v.list[0]);b.append(c,p.name,m);const n=v?v.list.length:0;m.textContent=v===undefined?'Kan inte läsas':v&&v.soup?INF[v.soup.st||0][2]:n+' djur';e.append(b);if(k&&!v.soup)thumb(c,k,160,120);else{const g2=fit(c,160,120),so=v&&v.soup||soupNew();g2.translate(80,64);const co=Object.entries(so.ts).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);DR(so.st)(g2,36,co[0]||'#a5dccb',co[1]||'#ffc02e',so.up,1,0,{t:1,blink:false})}b.onclick=()=>pEdit?pForm(p.id,'Byt namn'):playAs(p.id)}
+ for(const p of players){const v=readP(p.id),b=document.createElement('button'),c=document.createElement('canvas'),m=document.createElement('small'),k=v&&(v.list.find(x=>x.id===v.cur)||v.list[0]);b.append(c,p.name,m);const n=v?v.list.length:0;m.textContent=v===undefined?'Kan inte läsas':v&&v.soup?INF[v.soup.st||0][2]:n+' djur';if(validRound(v?.quiz?.round))m.textContent+=' · Quiz kvar';e.append(b);if(k&&!v.soup)thumb(c,k,160,120);else{const g2=fit(c,160,120),so=v&&v.soup||soupNew();g2.translate(80,64);const co=Object.entries(so.ts).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);DR(so.st)(g2,36,co[0]||'#a5dccb',co[1]||'#ffc02e',so.up,1,0,{t:1,blink:false})}b.onclick=()=>pEdit?pForm(p.id,'Byt namn'):playAs(p.id)}
  if(!pEdit&&players.length<6){const b=document.createElement('button'),c=document.createElement('canvas');b.append(c,'Ny spelare');b.style.background='#ffffff73';const g2=fit(c,160,120);L(g2,'M80 30V94M48 62H112',INK,14);b.onclick=()=>pForm(null,'Vad heter du?');e.append(b)}}
 $('pf').onsubmit=e=>{e.preventDefault();const n=$('pn').value.trim();if(!n){$('pn').focus();return}$('pn').blur();if(pId==='?'){let nid=String(Date.now());const o=players.find(q=>q!==own&&q.name.toLowerCase()===n.toLowerCase());if(o){nid=o.id;o.id='1';o.ok=1}else players.unshift({id:'1',name:n,ok:1});own.id=nid;own.r1=1;delete own.ok;if(!players.includes(own))players.push(own);saveP();playAs(nid);return}
  const p=players.find(p=>p.id===pId);if(p){p.name=n;saveP();pEdit=false;who();pShow();return}if(readP('1')&&!players.some(p=>p.id==='1')){pAsk({id:null,name:n});return}const id=String(Date.now());players.push({id,name:n,r1:1});saveP();playAs(id)};
 $('pc').onclick=()=>{$('pn').blur();pShow()};$('pe').onclick=()=>{pEdit=!pEdit;pShow()};
-$('pd').onclick=()=>{const b=$('pd');if(b.textContent==='Ta bort'){b.textContent='Alla djur försvinner. Säkert?';setTimeout(()=>b.textContent='Ta bort',4000);return}players=players.filter(p=>p.id!==pId);try{localStorage.removeItem(bk(pId))}catch(e){}if(me===pId)me=null;try{localStorage.removeItem(key(pId))}catch(e){}saveP();pEdit=false;pShow()};
+$('pd').onclick=()=>{const b=$('pd');if(b.textContent==='Ta bort'){b.textContent='Alla djur försvinner. Säkert?';setTimeout(()=>b.textContent='Ta bort',4000);return}players=players.filter(p=>p.id!==pId);try{localStorage.removeItem(bk(pId));localStorage.removeItem(autoKey(pId));localStorage.removeItem(rawKey(pId))}catch(e){}if(me===pId)me=null;try{localStorage.removeItem(key(pId))}catch(e){}saveP();pEdit=false;pShow()};
 document.querySelectorAll('.byt').forEach(b=>b.onclick=()=>{if(!save())return;pEdit=false;pShow()});
 // Helskärm när spelet körs i webbläsaren. Från hemskärmsikonen behövs den inte.
 const DE=document.documentElement,fsOn=DE.requestFullscreen||DE.webkitRequestFullscreen;
@@ -961,114 +1152,117 @@ function specimen(c,i,t){
  }
  c.restore()
 }
-// Knaskampen. Frågornas plats i banken är deras permanenta id.
+// Knaskampen. Första fältet är ett permanent id, samma tal som i äldre sparningar.
 const bank=`
-Vad är alla djur byggda av?|🔬 Celler|🧱 Tegel|🪨 Grus|Du kan se de små byggstenarna i ett mikroskop.
-Hur många celler har en bakterie?|1️⃣ En|🔟 Tio|💯 Hundra|En enda liten byggsten klarar hela jobbet.
-Vad visar pyttesmå celler tydligt?|🔬 Mikroskop|🔭 Stjärnkikare|🪞 Spegel|Lägg en droppe på ett glas och titta nära.
-Vad kan en cell göra för att bli två?|✌️ Dela sig|🎨 Byta färg|💤 Vila|Tänk på att dela ett äpple i halvor.
-I vilken miljö tror forskare att livet började?|💧 I vatten|☁️ I moln|🌳 I träd|De första organismerna behövde en våt miljö.
-Vilken är minst?|🦠 En bakterie|🐜 En myra|🐋 En val|Den är oftast för liten för att ses med bara ögat.
-Vad använder gröna alger för att få energi?|☀️ Solljus|🔔 Ljud|🌬️ Vind|Det blir mörkt när källan går ner.
-Vad heter ämnet som bär arvet i celler?|🧬 DNA|💧 Vatten|🧂 Salt|Det liknar en vriden stege.
-Vad släpper gröna alger ut i ljus när de gör socker?|🫧 Syre|🌫️ Rök|🧊 Is|Det är en gas som vi behöver andas.
-Vad kan driva en bakterie framåt?|〰️ Ett gissel|🦶 En fot|🪶 En fjäder|Det liknar en liten snurrande svans.
-Vad är en amöba?|🦠 En enda cell|🐟 En fisk|🪱 En mask|Den kan ändra form utan att ha muskler.
-Vad omger alla levande celler?|⭕ En tunn hinna|🐚 Ett kalkskal|🦴 Ett skelett|Gränsen släpper igenom vissa ämnen.
-Vad är en mutation?|🧬 Ändrat DNA|🍎 En måltid|🛌 En tupplur|Det är en ändring i livets recept.
-Vilka fanns först?|🦠 Mikrober|🌲 Granar|🦖 Dinosaurier|Livet var pyttelitet i början.
-Vilket påstående om bakterier stämmer?|🤝 Många hjälper oss|😷 Alla gör oss sjuka|👀 Alla syns tydligt|I tarmen bor små vänner som hjälper till med maten.
-Vad betyder flercellig?|🔵 Många celler|1️⃣ En cell|0️⃣ Inga celler|Lyssna på första delen av ordet.
-Vad kan bildas om celler sitter ihop efter delning?|🫧 En cellgrupp|🪨 En sten|☁️ Ett moln|De bildar en liten flock.
-Vilka celler hjälper dig röra armen?|💪 Muskelceller|👁️ Synceller|🩸 Röda blodkroppar|De drar ihop sig när du lyfter.
-Vad skickar nervceller?|⚡ Signaler|📦 Paket|🥚 Ägg|Hjärnan får snabba meddelanden.
-Vilka celler fraktar mycket syre i vårt blod?|🔴 Röda blodkroppar|🦴 Benceller|👁️ Synceller|De ger blodet dess färg.
-Vad är huden bra på?|🛡️ Skydda kroppen|🦷 Tugga mat|🫀 Pumpa blod|Den är som en jacka runt dig.
-Vilket djur har många celler?|🐌 En snigel|🦠 En bakterie|🧂 Ett saltkorn|Leta efter djuret med känselspröt.
-Vad börjar en kyckling som efter befruktning?|1️⃣ En cell|🪶 En fjäder|🐣 En färdig fågel|Den första byggstenen delar sig många gånger.
-Varför är det bra att celler gör olika jobb?|🤝 De kan hjälpas åt|🪨 De blir sten|🫥 De försvinner|Tänk på hur ett lag fungerar.
-Vad bildar liknande celler som jobbar ihop i kroppen?|🧩 Vävnad|🏝️ En ö|🫧 En luftbubbla|Muskler är ett exempel på sådan väv.
-Hur växer ett djur från en enda cell?|✌️ Celler delar sig|🎈 Fylls med luft|🧲 Drar till sig grus|En blir två, två blir fyra.
-Vilken del pumpar runt blodet hos oss?|❤️ Hjärtat|👃 Näsan|👂 Örat|Du kan känna hur det slår.
-Vad kan ungar ärva från sina föräldrar?|👁️ Ögonfärg|👟 Skor|🚲 Cykelvana|Det styrs bland annat av gener.
-Vad är en gen?|🧬 En bit DNA|🦷 En tand|🦵 Ett ben|Den är en del av cellens receptbok.
-Har flercelligt liv uppstått flera gånger?|🌿 Ja, på olika grenar|1️⃣ Bara en gång|🚫 Aldrig|Växter och djur fick många celler var för sig.
-Var lever maneter?|🌊 I vatten|🌵 I öknen|🌳 I träd|De driver med strömmarna.
-Vad liknar en manets klocka?|☂️ Ett paraply|📏 En linjal|🧱 En tegelsten|Den är välvd och bred.
-Hur simmar en manet framåt?|💦 Pressar ut vatten|🦶 Sparkar med ben|🪽 Slår med vingar|Klockan drar ihop sig som en pump.
-Vad består en manet mest av?|💧 Vatten|🦴 Ben|🪵 Trä|Den är mjuk och nästan genomskinlig.
-Vad fångar många maneter mat med?|〰️ Fångsttrådar|🪶 Fjädrar|🦀 Klor|De hänger ner från klockan.
-Har maneter ryggrad?|🚫 Nej|🦴 Ja|✌️ Två stycken|Kroppen är mjuk och böjlig.
-Vilket djur är nära släkt med maneter?|🪸 Korall|🦅 Örn|🐸 Groda|Släktingen bygger ofta rev.
-Vad kan en liten manet äta?|🦐 Små kräftdjur|🌲 Kottar|🥕 Morötter|Bytet liknar en pytteliten räka.
-Vad för en manet långt genom havet?|🌊 Strömmar|🚂 Tåg|🛞 Hjul|Vattnet rör sig och tar den med.
-Vad har maneter i stället för en hjärna som vår?|🕸️ Ett nervnät|🔋 Ett batteri|🦷 En tand|Signaler går genom ett nät i kroppen.
-Vad heter cellerna som kan brännas?|⚡ Nässelceller|🩸 Blodkroppar|🌱 Växtceller|Namnet påminner om en brännässla.
-Vilket djur kan vara en liten polyp innan det blir en simmande manet?|🪼 Öronmanet|🐋 Blåval|🦈 Haj|Som vuxen har den en geléklocka.
-Hur sitter delarna runt munnen på en vanlig manet?|☀️ Som solstrålar|📏 På en rak rad|↗️ Bara på ena sidan|Tänk på ekrar runt ett hjul.
-Vilket havsdjur har ryggrad?|🐟 Torsk|🪼 Manet|🪸 Korall|Leta efter fisken med fenor.
-Hur är dagens maneter och fiskar släkt?|🌳 Gemensamma förfäder|🐟 Fiskar föder maneter|🪼 Maneter blir fiskar|Livets träd delar upp sig i grenar.
-Vad kan en mask lämna i sand?|〰️ Ett spår|🪶 En fjäder|🥾 En sko|Titta efter en slingrande linje.
-Vad är ett fossil?|🪨 Bevarade rester eller spår|☁️ Ett moln|🌦️ En regnskur|Det berättar om liv för länge sedan.
-Vad kan bli ett spårfossil?|🐾 Ett fotavtryck|🔊 Ett ljud|🌈 En regnbåge|Någon har gått i mjuk lera.
-Vilket bevaras oftast lättast som fossil?|🐚 Hårt skal|💧 Slem|💨 Andedräkt|Det tar lång tid att bryta ner.
-Var levde trilobiter?|🌊 I havet|🌲 I skogen|☁️ I moln|De kröp ofta på havsbottnen.
-Hur många längsgående fält fick trilobiten sitt namn av?|3️⃣ Tre|2️⃣ Två|8️⃣ Åtta|Tri betyder samma som antalet hörn i en triangel.
-Vad hade trilobiter utanpå kroppen?|🛡️ Ett pansar|🧶 Ull|🪶 Fjädrar|Det liknade en rustning.
-Hur fick trilobiten plats att växa?|🦀 Ömsade skal|🪽 Fick vingar|🧊 Frös till is|Den lämnade sin gamla rustning.
-Vad liknar skalet hos många ammoniter?|🌀 En spiral|🔺 En triangel|🟧 En fyrkant|Det snurrar runt mitten.
-Vilken grupp tillhörde ammoniter?|🐙 Bläckfiskar|🐦 Fåglar|🐸 Groddjur|Släktingarna har armar vid huvudet.
-Vad använde Anomalocaris sina två främre utskott till?|🦐 Gripa byten|🪺 Bygga fågelbon|🌱 Så frön|De böjdes in mot munnen.
-Vad kan hjälpa ett djur att bli fossil?|🏖️ Täcks snabbt av sand|☀️ Ligger öppet i solen|🌬️ Blåser bort|Ett täcke skyddar resterna.
-Vilket lager är äldst om lagren ligger orörda som de bildades?|⬇️ Det understa|⬆️ Det översta|🟰 Alla lika gamla|Nya lager läggs ovanpå de gamla.
-Vad gör en paleontolog?|🔎 Studerar fossil|🍞 Bakar bröd|🧵 Syr kläder|Forskaren letar efter gammalt liv.
-Vad kan en rad fotspår visa?|➡️ Hur djuret gick|🎨 Ögonfärgen|🎵 Hur det lät|Avståndet visar hur långa stegen var.
-Vad andas de flesta fiskar med?|🫧 Gälar|👂 Öron|🦷 Tänder|Vatten strömmar förbi dem vid huvudet.
-Vad tar gälar upp ur vattnet?|🫧 Syre|🪨 Grus|🌱 Frön|Vi tar upp samma gas med lungorna.
-Vad hjälper fisken att styra?|🐟 Fenor|🦶 Tår|🪶 Fjädrar|De fungerar lite som roder.
-Vad täcker många fiskars hud?|🐠 Fjäll|🐑 Ull|🐦 Fjädrar|Små plattor ligger omlott.
-Vilken är en fisk?|🦈 Haj|🐬 Delfin|🐋 Val|Den behöver inte gå upp för att andas luft.
-Vad känner en fisk med sidolinjen?|🌊 Vattenrörelser|🌈 Färger|🍋 Sur smak|Den märker vågor från andra fiskar.
-Vad heter många fiskar som simmar ihop?|🐟 Stim|🌳 Skog|🪺 Bo|Det börjar med samma ljud som sten.
-Hur kan ett stim skydda en fisk?|👀 Svårt att välja ett byte|🪨 Alla blir sten|🪽 Alla flyger|Många rör sig på samma gång.
-Vad består hajens skelett mest av?|👂 Brosk|🪵 Trä|🐚 Skal|Du har liknande material i ytterörat.
-Vad hjälper simblåsan många fiskar med?|↕️ Hålla rätt djup|🦷 Tugga|👁️ Se färger|Gas i en liten blåsa ger lyftkraft.
-Vilken färg gömmer en fisk bäst bland gröna växter?|🟢 Grön|🔴 Röd|🟣 Lila|Likna bakgrunden.
-Varför kan en ljus mage vara bra i öppet vatten?|☀️ Smälter in mot ljuset|🔥 Värmer havet|⚓ Gör fisken tung|Titta upp mot ytan underifrån.
-Vad kallas fiskars ägg?|🟠 Rom|🍄 Sporer|🌻 Frön|Ordet börjar på R.
-Vilken fisk kan andas luft med lungor?|🐟 Lungfisk|🐠 Sill|🐡 Torsk|Lyssna efter andningsorganet i namnet.
-Vilka kom först i livets historia?|🐟 Fiskar|🦅 Örnar|🐘 Elefanter|Ryggradsdjur simmade innan de gick på land.
-Vilket slags djur var Tiktaalik?|🐟 En fisk|🐦 En fågel|🐌 En snigel|Djuret hade fenor och fjäll.
-När levde Tiktaalik?|🪨 För cirka 375 miljoner år sedan|📅 För 375 år sedan|🌞 I går|Det var långt före dinosaurierna.
-Vad fanns inuti Tiktaaliks kraftiga fenor?|🦴 Ben|🪶 Fjädrar|🍃 Löv|De liknade delar i din arm.
-Var satt Tiktaaliks ögon?|⬆️ Ovanpå huvudet|⬇️ Under magen|🐟 På stjärten|Den kunde kika uppåt.
-Vad kunde Tiktaalik göra med sina fenor?|💪 Stötta kroppen|🕊️ Flyga högt|🌳 Klättra i träd|Tänk på en armhävning i grunt vatten.
-Vad utvecklades de första fyrfotadjurens ben ur?|🐟 Fenor|🦷 Tänder|👂 Öron|Föregångarna satt på fiskarnas sidor.
-Var användes tidiga fötter med tår?|💧 I vatten|🌙 På månen|☁️ Bland moln|Många av de första fyrfotadjuren simmade.
-Vad gjorde en rörlig hals möjligt för Tiktaalik?|↪️ Vrida huvudet|🪽 Flyga|🎨 Byta färg|Den behövde inte svänga hela kroppen.
-Var har man hittat Tiktaalik?|🇨🇦 Kanada|🇸🇪 Sverige|🇯🇵 Japan|Landets flagga har ett lönnlöv.
-Vilka av de här fiskarna är närmast släkt med oss?|🐟 Lungfiskar|🦈 Hajar|🐠 Sillar|De kan ta luft med samma organ som vi.
-Vad ger mer stöd åt en simmande kropp än luft?|💧 Vatten|🌫️ Dimma|💨 Vind|Det är lätt att flyta i en sjö.
-Vilket djur har en arm med ben som liknar våra?|🦇 Fladdermus|🦋 Fjäril|🪼 Manet|En däggdjursvinge har långa fingrar.
-Vad betyder en förgrening i livets träd?|🌿 Släktlinjer går isär|🪜 Alla blir lika|🕒 Tiden går bakåt|En gren blir två.
-Varför har en vals fena ben som liknar fingrar?|🌳 Gemensamt arv|🧤 Den bar handskar|🪨 De är stenar|Valens förfäder hade ben på land.
-Hur förändrades fenor till ben?|⏳ Under många generationer|🌙 Under en natt|🍎 Efter en måltid|Ungar ärver små skillnader under väldigt lång tid.
-Vilket djur är ett groddjur?|🐸 Groda|🦎 Ödla|🐍 Orm|Det börjar sitt liv som ett grodyngel.
-Vad kallas grodans unge i vattnet?|🐸 Grodyngel|🐣 Kyckling|🐑 Lamm|Namnet börjar med grod.
-Vad andas unga grodyngel främst med?|🫧 Gälar|👃 Bara näsan|👂 Öron|Samma organ som de flesta fiskar har.
-Vad händer med svansen när ett grodyngel blir groda?|📉 Krymper bort|🌳 Blir en gren|🪶 Blir fjädrar|Kroppen tar upp materialet igen.
-Hur kan många groddjur ta upp syre förutom med lungorna?|💧 Genom huden|🦷 Genom tänderna|💇 Genom hår|Därför är fuktig hud viktig.
-Vilket groddjur brukar behålla sin svans som vuxen?|🦎 Salamander|🐸 Groda|🐸 Padda|Den liknar en ödla.
-Vad kallas grodynglets förvandling till groda?|🔄 Metamorfos|🧬 En mutation|💤 Dvala|Samma ord används när larven blir fjäril.
-Vilka är levande dinosaurier?|🐦 Fåglar|🐘 Elefanter|🐊 Krokodiler|Många av deras utdöda släktingar hade fjädrar.
-Vad hade Archaeopteryx på vingarna?|🪶 Fjädrar|🐑 Ull|🐚 Snäckskal|Precis som fåglar nu.
-Vad hade Archaeopteryx i munnen som dagens fåglar saknar?|🦷 Tänder|👅 Tunga|💧 Saliv|Hårda spetsar satt i käkarna.
-Vilka är nära släkt med mammutar?|🐘 Elefanter|🐎 Hästar|🐻 Björnar|Båda har snabel.
-Vad hjälpte ullhåriga mammutar hålla värmen?|🧶 Tjock päls|🪶 Tunna fjädrar|🐟 Gälar|Tänk på en varm vinterjacka.
-Vad kan bli vanligare genom naturligt urval?|🐣 Arv som ger fler ungar som överlever|🎨 Färg man målar på|🎩 En hatt|Det måste kunna gå i arv.
-Vad är ett exempel på evolution?|🦋 Fler ärver mörka vingar över tid|🐸 En groda växer|🐕 En hund lär sig sitt|Titta på många generationer tillsammans.
-Hur är vi släkt med dagens schimpanser?|🌳 Gemensamma förfäder|🐒 De är våra föräldrar|🚫 Inte alls|Tänk på två grenar som möts längre ner i trädet.
-`.trim().split('\n').map(row=>row.split('|'));
+0|Vad är alla djur byggda av?|🔬 Celler|🧱 Tegel|🪨 Grus|Du kan se de små byggstenarna i ett mikroskop.
+1|Hur många celler har en bakterie?|1️⃣ En|🔟 Tio|💯 Hundra|En enda liten byggsten klarar hela jobbet.
+2|Vad visar pyttesmå celler tydligt?|🔬 Mikroskop|🔭 Stjärnkikare|🪞 Spegel|Lägg en droppe på ett glas och titta nära.
+3|Vad kan en cell göra för att bli två?|✌️ Dela sig|🎨 Byta färg|💤 Vila|Tänk på att dela ett äpple i halvor.
+4|I vilken miljö tror forskare att livet började?|💧 I vatten|☁️ I moln|🌳 I träd|De första organismerna behövde en våt miljö.
+5|Vilken är minst?|🦠 En bakterie|🐜 En myra|🐋 En val|Den är oftast för liten för att ses med bara ögat.
+6|Vad använder gröna alger för att få energi?|☀️ Solljus|🔔 Ljud|🌬️ Vind|Det blir mörkt när källan går ner.
+7|Vad heter ämnet som bär arvet i celler?|🧬 DNA|💧 Vatten|🧂 Salt|Det liknar en vriden stege.
+8|Vad släpper gröna alger ut i ljus när de gör socker?|🫧 Syre|🌫️ Rök|🧊 Is|Det är en gas som vi behöver andas.
+9|Vad kan driva en bakterie framåt?|〰️ Ett gissel|🦶 En fot|🪶 En fjäder|Det liknar en liten snurrande svans.
+10|Vad är en amöba?|🦠 En enda cell|🐟 En fisk|🪱 En mask|Den kan ändra form utan att ha muskler.
+11|Vad omger alla levande celler?|⭕ En tunn hinna|🐚 Ett kalkskal|🦴 Ett skelett|Gränsen släpper igenom vissa ämnen.
+12|Vad är en mutation?|🧬 Ändrat DNA|🍎 En måltid|🛌 En tupplur|Det är en ändring i livets recept.
+13|Vilka fanns först?|🦠 Mikrober|🌲 Granar|🦖 Dinosaurier|Livet var pyttelitet i början.
+14|Vilket påstående om bakterier stämmer?|🤝 Många hjälper oss|😷 Alla gör oss sjuka|👀 Alla syns tydligt|I tarmen bor små vänner som hjälper till med maten.
+15|Vad betyder flercellig?|🔵 Många celler|1️⃣ En cell|0️⃣ Inga celler|Lyssna på första delen av ordet.
+16|Vad kan bildas om celler sitter ihop efter delning?|🫧 En cellgrupp|🪨 En sten|☁️ Ett moln|De bildar en liten flock.
+17|Vilka celler hjälper dig röra armen?|💪 Muskelceller|👁️ Synceller|🩸 Röda blodkroppar|De drar ihop sig när du lyfter.
+18|Vad skickar nervceller?|⚡ Signaler|📦 Paket|🥚 Ägg|Hjärnan får snabba meddelanden.
+19|Vilka celler fraktar mycket syre i vårt blod?|🔴 Röda blodkroppar|🦴 Benceller|👁️ Synceller|De ger blodet dess färg.
+20|Vad är huden bra på?|🛡️ Skydda kroppen|🦷 Tugga mat|🫀 Pumpa blod|Den är som en jacka runt dig.
+21|Vilket djur har många celler?|🐌 En snigel|🦠 En bakterie|🧂 Ett saltkorn|Leta efter djuret med känselspröt.
+22|Vad börjar en kyckling som efter befruktning?|1️⃣ En cell|🪶 En fjäder|🐣 En färdig fågel|Den första byggstenen delar sig många gånger.
+23|Varför är det bra att celler gör olika jobb?|🤝 De kan hjälpas åt|🪨 De blir sten|🫥 De försvinner|Tänk på hur ett lag fungerar.
+24|Vad bildar liknande celler som jobbar ihop i kroppen?|🧩 Vävnad|🏝️ En ö|🫧 En luftbubbla|Muskler är ett exempel på sådan väv.
+25|Hur växer ett djur från en enda cell?|✌️ Celler delar sig|🎈 Fylls med luft|🧲 Drar till sig grus|En blir två, två blir fyra.
+26|Vilken del pumpar runt blodet hos oss?|❤️ Hjärtat|👃 Näsan|👂 Örat|Du kan känna hur det slår.
+27|Vad kan ungar ärva från sina föräldrar?|👁️ Ögonfärg|👟 Skor|🚲 Cykelvana|Det styrs bland annat av gener.
+28|Vad är en gen?|🧬 En bit DNA|🦷 En tand|🦵 Ett ben|Den är en del av cellens receptbok.
+29|Har flercelligt liv uppstått flera gånger?|🌿 Ja, på olika grenar|1️⃣ Bara en gång|🚫 Aldrig|Växter och djur fick många celler var för sig.
+30|Var lever maneter?|🌊 I vatten|🌵 I öknen|🌳 I träd|De driver med strömmarna.
+31|Vad liknar en manets klocka?|☂️ Ett paraply|📏 En linjal|🧱 En tegelsten|Den är välvd och bred.
+32|Hur simmar en manet framåt?|💦 Pressar ut vatten|🦶 Sparkar med ben|🪽 Slår med vingar|Klockan drar ihop sig som en pump.
+33|Vad består en manet mest av?|💧 Vatten|🦴 Ben|🪵 Trä|Den är mjuk och nästan genomskinlig.
+34|Vad fångar många maneter mat med?|〰️ Fångsttrådar|🪶 Fjädrar|🦀 Klor|De hänger ner från klockan.
+35|Har maneter ryggrad?|🚫 Nej|🦴 Ja|✌️ Två stycken|Kroppen är mjuk och böjlig.
+36|Vilket djur är nära släkt med maneter?|🪸 Korall|🦅 Örn|🐸 Groda|Släktingen bygger ofta rev.
+37|Vad kan en liten manet äta?|🦐 Små kräftdjur|🌲 Kottar|🥕 Morötter|Bytet liknar en pytteliten räka.
+38|Vad för en manet långt genom havet?|🌊 Strömmar|🚂 Tåg|🛞 Hjul|Vattnet rör sig och tar den med.
+39|Vad har maneter i stället för en hjärna som vår?|🕸️ Ett nervnät|🔋 Ett batteri|🦷 En tand|Signaler går genom ett nät i kroppen.
+40|Vad heter cellerna som kan brännas?|⚡ Nässelceller|🩸 Blodkroppar|🌱 Växtceller|Namnet påminner om en brännässla.
+41|Vilket djur kan vara en liten polyp innan det blir en simmande manet?|🪼 Öronmanet|🐋 Blåval|🦈 Haj|Som vuxen har den en geléklocka.
+42|Hur sitter delarna runt munnen på en vanlig manet?|☀️ Som solstrålar|📏 På en rak rad|↗️ Bara på ena sidan|Tänk på ekrar runt ett hjul.
+43|Vilket havsdjur har ryggrad?|🐟 Torsk|🪼 Manet|🪸 Korall|Leta efter fisken med fenor.
+44|Hur är dagens maneter och fiskar släkt?|🌳 Gemensamma förfäder|🐟 Fiskar föder maneter|🪼 Maneter blir fiskar|Livets träd delar upp sig i grenar.
+45|Vad kan en mask lämna i sand?|〰️ Ett spår|🪶 En fjäder|🥾 En sko|Titta efter en slingrande linje.
+46|Vad är ett fossil?|🪨 Bevarade rester eller spår|☁️ Ett moln|🌦️ En regnskur|Det berättar om liv för länge sedan.
+47|Vad kan bli ett spårfossil?|🐾 Ett fotavtryck|🔊 Ett ljud|🌈 En regnbåge|Någon har gått i mjuk lera.
+48|Vilket bevaras oftast lättast som fossil?|🐚 Hårt skal|💧 Slem|💨 Andedräkt|Det tar lång tid att bryta ner.
+49|Var levde trilobiter?|🌊 I havet|🌲 I skogen|☁️ I moln|De kröp ofta på havsbottnen.
+50|Hur många längsgående fält fick trilobiten sitt namn av?|3️⃣ Tre|2️⃣ Två|8️⃣ Åtta|Tri betyder samma som antalet hörn i en triangel.
+51|Vad hade trilobiter utanpå kroppen?|🛡️ Ett pansar|🧶 Ull|🪶 Fjädrar|Det liknade en rustning.
+52|Hur fick trilobiten plats att växa?|🦀 Ömsade skal|🪽 Fick vingar|🧊 Frös till is|Den lämnade sin gamla rustning.
+53|Vad liknar skalet hos många ammoniter?|🌀 En spiral|🔺 En triangel|🟧 En fyrkant|Det snurrar runt mitten.
+54|Vilken grupp tillhörde ammoniter?|🐙 Bläckfiskar|🐦 Fåglar|🐸 Groddjur|Släktingarna har armar vid huvudet.
+55|Vad använde Anomalocaris sina två främre utskott till?|🦐 Gripa byten|🪺 Bygga fågelbon|🌱 Så frön|De böjdes in mot munnen.
+56|Vad kan hjälpa ett djur att bli fossil?|🏖️ Täcks snabbt av sand|☀️ Ligger öppet i solen|🌬️ Blåser bort|Ett täcke skyddar resterna.
+57|Vilket lager är äldst om lagren ligger orörda som de bildades?|⬇️ Det understa|⬆️ Det översta|🟰 Alla lika gamla|Nya lager läggs ovanpå de gamla.
+58|Vad gör en paleontolog?|🔎 Studerar fossil|🍞 Bakar bröd|🧵 Syr kläder|Forskaren letar efter gammalt liv.
+59|Vad kan en rad fotspår visa?|➡️ Hur djuret gick|🎨 Ögonfärgen|🎵 Hur det lät|Avståndet visar hur långa stegen var.
+60|Vad andas de flesta fiskar med?|🫧 Gälar|👂 Öron|🦷 Tänder|Vatten strömmar förbi dem vid huvudet.
+61|Vad tar gälar upp ur vattnet?|🫧 Syre|🪨 Grus|🌱 Frön|Vi tar upp samma gas med lungorna.
+62|Vad hjälper fisken att styra?|🐟 Fenor|🦶 Tår|🪶 Fjädrar|De fungerar lite som roder.
+63|Vad täcker många fiskars hud?|🐠 Fjäll|🐑 Ull|🐦 Fjädrar|Små plattor ligger omlott.
+64|Vilken är en fisk?|🦈 Haj|🐬 Delfin|🐋 Val|Den behöver inte gå upp för att andas luft.
+65|Vad känner en fisk med sidolinjen?|🌊 Vattenrörelser|🌈 Färger|🍋 Sur smak|Den märker vågor från andra fiskar.
+66|Vad heter många fiskar som simmar ihop?|🐟 Stim|🌳 Skog|🪺 Bo|Det börjar med samma ljud som sten.
+67|Hur kan ett stim skydda en fisk?|👀 Svårt att välja ett byte|🪨 Alla blir sten|🪽 Alla flyger|Många rör sig på samma gång.
+68|Vad består hajens skelett mest av?|👂 Brosk|🪵 Trä|🐚 Skal|Du har liknande material i ytterörat.
+69|Vad hjälper simblåsan många fiskar med?|↕️ Hålla rätt djup|🦷 Tugga|👁️ Se färger|Gas i en liten blåsa ger lyftkraft.
+70|Vilken färg gömmer en fisk bäst bland gröna växter?|🟢 Grön|🔴 Röd|🟣 Lila|Likna bakgrunden.
+71|Varför kan en ljus mage vara bra i öppet vatten?|☀️ Smälter in mot ljuset|🔥 Värmer havet|⚓ Gör fisken tung|Titta upp mot ytan underifrån.
+72|Vad kallas fiskars ägg?|🟠 Rom|🍄 Sporer|🌻 Frön|Ordet börjar på R.
+73|Vilken fisk kan andas luft med lungor?|🐟 Lungfisk|🐠 Sill|🐡 Torsk|Lyssna efter andningsorganet i namnet.
+74|Vilka kom först i livets historia?|🐟 Fiskar|🦅 Örnar|🐘 Elefanter|Ryggradsdjur simmade innan de gick på land.
+75|Vilket slags djur var Tiktaalik?|🐟 En fisk|🐦 En fågel|🐌 En snigel|Djuret hade fenor och fjäll.
+76|När levde Tiktaalik?|🪨 För cirka 375 miljoner år sedan|📅 För 375 år sedan|🌞 I går|Det var långt före dinosaurierna.
+77|Vad fanns inuti Tiktaaliks kraftiga fenor?|🦴 Ben|🪶 Fjädrar|🍃 Löv|De liknade delar i din arm.
+78|Var satt Tiktaaliks ögon?|⬆️ Ovanpå huvudet|⬇️ Under magen|🐟 På stjärten|Den kunde kika uppåt.
+79|Vad kunde Tiktaalik göra med sina fenor?|💪 Stötta kroppen|🕊️ Flyga högt|🌳 Klättra i träd|Tänk på en armhävning i grunt vatten.
+80|Vad utvecklades de första fyrfotadjurens ben ur?|🐟 Fenor|🦷 Tänder|👂 Öron|Föregångarna satt på fiskarnas sidor.
+81|Var användes tidiga fötter med tår?|💧 I vatten|🌙 På månen|☁️ Bland moln|Många av de första fyrfotadjuren simmade.
+82|Vad gjorde en rörlig hals möjligt för Tiktaalik?|↪️ Vrida huvudet|🪽 Flyga|🎨 Byta färg|Den behövde inte svänga hela kroppen.
+83|Var har man hittat Tiktaalik?|🇨🇦 Kanada|🇸🇪 Sverige|🇯🇵 Japan|Landets flagga har ett lönnlöv.
+84|Vilka av de här fiskarna är närmast släkt med oss?|🐟 Lungfiskar|🦈 Hajar|🐠 Sillar|De kan ta luft med samma organ som vi.
+85|Vad ger mer stöd åt en simmande kropp än luft?|💧 Vatten|🌫️ Dimma|💨 Vind|Det är lätt att flyta i en sjö.
+86|Vilket djur har en arm med ben som liknar våra?|🦇 Fladdermus|🦋 Fjäril|🪼 Manet|En däggdjursvinge har långa fingrar.
+87|Vad betyder en förgrening i livets träd?|🌿 Släktlinjer går isär|🪜 Alla blir lika|🕒 Tiden går bakåt|En gren blir två.
+88|Varför har en vals fena ben som liknar fingrar?|🌳 Gemensamt arv|🧤 Den bar handskar|🪨 De är stenar|Valens förfäder hade ben på land.
+89|Hur förändrades fenor till ben?|⏳ Under många generationer|🌙 Under en natt|🍎 Efter en måltid|Ungar ärver små skillnader under väldigt lång tid.
+90|Vilket djur är ett groddjur?|🐸 Groda|🦎 Ödla|🐍 Orm|Det börjar sitt liv som ett grodyngel.
+91|Vad kallas grodans unge i vattnet?|🐸 Grodyngel|🐣 Kyckling|🐑 Lamm|Namnet börjar med grod.
+92|Vad andas unga grodyngel främst med?|🫧 Gälar|👃 Bara näsan|👂 Öron|Samma organ som de flesta fiskar har.
+93|Vad händer med svansen när ett grodyngel blir groda?|📉 Krymper bort|🌳 Blir en gren|🪶 Blir fjädrar|Kroppen tar upp materialet igen.
+94|Hur kan många groddjur ta upp syre förutom med lungorna?|💧 Genom huden|🦷 Genom tänderna|💇 Genom hår|Därför är fuktig hud viktig.
+95|Vilket groddjur brukar behålla sin svans som vuxen?|🦎 Salamander|🐸 Groda|🐸 Padda|Den liknar en ödla.
+96|Vad kallas grodynglets förvandling till groda?|🔄 Metamorfos|🧬 En mutation|💤 Dvala|Samma ord används när larven blir fjäril.
+97|Vilka är levande dinosaurier?|🐦 Fåglar|🐘 Elefanter|🐊 Krokodiler|Många av deras utdöda släktingar hade fjädrar.
+98|Vad hade Archaeopteryx på vingarna?|🪶 Fjädrar|🐑 Ull|🐚 Snäckskal|Precis som fåglar nu.
+99|Vad hade Archaeopteryx i munnen som dagens fåglar saknar?|🦷 Tänder|👅 Tunga|💧 Saliv|Hårda spetsar satt i käkarna.
+100|Vilka är nära släkt med mammutar?|🐘 Elefanter|🐎 Hästar|🐻 Björnar|Båda har snabel.
+101|Vad hjälpte ullhåriga mammutar hålla värmen?|🧶 Tjock päls|🪶 Tunna fjädrar|🐟 Gälar|Tänk på en varm vinterjacka.
+102|Vad kan bli vanligare genom naturligt urval?|🐣 En ärftlig egenskap som ger fler överlevande ungar|🎨 Färg man målar på|🎩 En hatt|Det måste kunna gå i arv.
+103|Vad är ett exempel på evolution?|🦋 Fler ärver mörka vingar över tid|🐸 En groda växer|🐕 En hund lär sig sitt|Titta på många generationer tillsammans.
+104|Hur är vi släkt med dagens schimpanser?|🌳 Gemensamma förfäder|🐒 De är våra föräldrar|🚫 Inte alls|Tänk på två grenar som möts längre ner i trädet.
+`.trim().split('\n').map(row=>{
+ const [id,...fields]=row.split('|');fields.id=Number(id);return fields
+});
+const questions=new Map(bank.map(row=>[row.id,row]));
 const themes=['🔬','🧬','🪼','🐚','🐟','🌊','🐸'];
 const shop={glowEye:5,triArmor:10,dinoTail:15,tusks:20,oldWing:25,aurora:30,gemHorn:40};
 const surprises=['starFin','skyCrown','#fb42b3','#90ffac','#5432e2','#ffb494'];
@@ -1154,12 +1348,102 @@ function glowQ(c,R){
   const k=R*(.014-j*.001);c.scale(k,k);P(c,STAR,color);c.restore()
  }
 }
+function resumeQ(){
+ const r=record().round;
+ if(!validRound(r))return;
+ buttonQ(pageQ,'Fortsätt · '+INF[SQ[r.topic]][0]+' · '+(r.turn===3?'Resultat':(r.turn+1)+'/3'),()=>roundQ(r.topic)).id='continueQuiz'
+}
+// Fjärilsängen. En individ behåller färgen. Bara nya generationer får nya antal.
+function offspring(parents,green,random=Math.random){
+ const weights=parents.map(color=>color===green?1.7:1);
+ const total=weights.reduce((sum,w)=>sum+w,0);
+ return parents.map(()=>{
+  let point=random()*total;
+  for(let i=0;i<weights.length;i++){
+   point-=weights[i];if(point<0)return parents[i]
+  }
+  return parents[parents.length-1]
+ })
+}
+function meadowArt(canvas,group,green){
+ const c=fit(canvas,600,220);
+ const field=c.createLinearGradient(0,0,0,220);
+ field.addColorStop(0,green?'#c6e9a3':'#f9d996');field.addColorStop(1,green?'#73b77e':'#d69655');
+ function paint(now){
+  const t=calm?0:now/1000;
+  c.fillStyle=field;c.fillRect(0,0,600,220);
+  for(let i=0;i<80;i++){
+   c.save();c.translate(i*139%600,(i*71)%230);c.rotate(i*1.3);
+   E(c,0,0,5,19,i%2?'#ffffff26':'#463f2d12');c.restore()
+  }
+  for(let i=0;i<16;i++){
+   c.save();c.translate(i*113%600,i%2?215:5);c.rotate(i);
+   for(let j=0;j<5;j++){c.rotate(T/5);E(c,0,7,4,6,'#fffae0')}
+   E(c,0,0,4,4,'#ffb638');c.restore()
+  }
+  group.forEach((leaf,i)=>{
+   const beat=Math.sin(t*5+i*7);
+   c.save();c.translate(50+i%6*100+4*Math.sin(t+i),62+Math.floor(i/6)*96+7*Math.sin(t*1.4+i*5));
+   c.rotate(.22*Math.cos(t+i*3));c.scale(.93+.16*beat,1);
+   for(const side of [-1,1]){
+    c.save();c.scale(side,1);
+    const wing='M0 -4C12 -28 40 -37 36 -16Q34 -4 22 0C48 10 14 42 2 14Z';
+    P(c,wing,leaf?'#38a061':'#ac5529');L(c,wing,leaf?'#175535':'#6d311f',3);
+    L(c,'M4 -2L27 -14M5 6L17 16','#ffffff88',2);
+    E(c,24,-13,5,5,'#fff0b9');E(c,17,13,4,4,'#ffe2a2');
+    L(c,'M0 -9Q3 -22 10 -23',INK,2);c.restore()
+   }
+   E(c,0,2,4,16,INK);E(c,0,-10,5,5,INK);c.restore()
+  });
+  if(!calm&&canvas.isConnected&&lab.open)sceneFrame=requestAnimationFrame(paint)
+ }
+ paint(0)
+}
+function meadowQ(){
+ let group=Array.from({length:12},(_,j)=>j%2===0),green=true,number=1;
+ const count=g=>g.filter(Boolean).length;
+ const score=g=>count(g)+' gröna · '+(g.length-count(g))+' bruna';
+ function render(result){
+  const place=green?'Grön sommaräng':'Brun höstäng';
+  screenQ('Fjärilsängen',place+'. Generation '+number+'. '+score(group)+'. ');
+  nodeQ('h2',place+' · '+number);
+  const canvas=nodeQ('canvas','',pageQ,'meadow');
+  canvas.setAttribute('aria-label',score(group));canvas.setAttribute('role','img');
+  meadowArt(canvas,group,green);
+  nodeQ('p',(result?'Nu · ':'')+score(group),pageQ,'counts');
+  function action(label,fn){const b=buttonQ(bar,label,fn);readText+=' '+label+'. ';return b}
+  const text=msg=>{nodeQ('p',msg);readText+=' '+msg+' '};
+  let bar;
+  if(result){
+   const {before,guess}=result,change=count(group)-count(before);
+   text('Förut · '+score(before));
+   text(green?'Gröna fjärilar är svårare att se bland gröna blad.':'Bruna fjärilar är svårare att se bland vissna blad.');
+   text((Math.sign(change)===guess?'Du gissade rätt! ':change===0?'Lika många som förut! ':'Se vad som hände! ')+
+     'Det här är ungarna. Varje unge har ärvt färgen från en förälder. Ingen fjäril bytte färg.');
+   if(group.every(x=>x===group[0]))text('Nu finns bara en färg kvar. I vår modell kan bara färger som finns kvar gå i arv.');
+   bar=nodeQ('nav');action('Gissa igen',()=>render());action('Börja om',meadowQ);
+  }else{
+   text('Fjärilar som syns mindre har större chans att få ungar här. Slumpen spelar också roll.');
+   bar=nodeQ('nav');action(green?'🍂 Byt till höst':'🌱 Byt till sommar',()=>{green=!green;render()});
+   text('Vilken färg blir det fler av i nästa generation?');
+   bar=nodeQ('nav');
+   for(const [label,guess] of [['🟢 Grön',1],['🟤 Brun',-1],['Oförändrat',0]]){
+    action(label,()=>{const before=group;group=offspring(before,green);number++;render({before,guess})})
+   }
+  }
+  nodeQ('small','En modell av naturligt urval · 12 fjärilar i varje generation.');
+  buttonQ(nodeQ('nav'),'Till Knaskampen',hubQ)
+ }
+ render()
+}
 function hubQ(){
  const n=record().known.length;
  screenQ('Knaskampen','Jag heter Knopp! Välj ett ämne. Tre frågor per runda. Två DNA för varje nytt rätt svar.');
- leadQ('Jag är Knopp! Vad vill du utforska?');
+ resumeQ();leadQ('Jag är Knopp! Vad vill du utforska?');
  nodeQ('p',n+'/105 frågor klara · 2 DNA per nytt rätt svar');
  linksQ();
+ buttonQ(pageQ,'🦋 Fjärilsängen · Prova naturligt urval',meadowQ).id='meadowOpen';
+ readText+=' Prova naturligt urval i Fjärilsängen.';
  const tiles=gridQ();
  SQ.forEach((st,i)=>{
   const num=countQ(i),name=INF[st][0],b=buttonQ(tiles,'',()=>roundQ(i));
@@ -1168,12 +1452,23 @@ function hubQ(){
  });
  nodeQ('p','Tre nya rätt ger ett fossil tills du har alla nio. Sex i samma ämne ger en medalj. Ledtrådar är gratis!')
 }
-function roundQ(i){
+function roundQ(i,replace=false){
+ const prior=record().round;
+ if(!replace&&validRound(prior)&&prior.topic!==i){
+  screenQ('Fortsätta quizet?','Du har en runda kvar. Dina poäng är sparade.');
+  nodeQ('p','Du har en runda kvar. Dina poäng är sparade.');resumeQ();
+  buttonQ(nodeQ('nav'),'Byt till '+INF[SQ[i]][0],()=>roundQ(i,true));return
+ }
  const ids=shuffle(Array.from({length:15},(_,j)=>15*i+j));
  ids.sort((x,y)=>Number(record().known.includes(x))-Number(record().known.includes(y)));
- let turn=0,gain=0,rewards=[];
+ const qz=record();
+ if(!validRound(qz.round)||qz.round.topic!==i){
+  qz.round={topic:i,ids:ids.slice(0,3),turn:0,gain:0,rewards:[]};if(!lab.open)lab.showModal();save()
+ }
+ const round=qz.round,{rewards}=round;
+ let {turn,gain}=round;
  function ask(){
-  const id=ids[turn], [question,correct,other,third,hint]=bank[id];
+  const id=round.ids[turn], [question,correct,other,third,hint]=questions.get(id);
   const choices=shuffle([correct,other,third]),words=s=>s.slice(s.indexOf(' ')+1);
   const prompt=question+' '+choices.map(words).join('. ')+'.';
   screenQ(INF[SQ[i]][0]+' · '+(turn+1)+'/3',prompt);
@@ -1199,8 +1494,9 @@ function roundQ(i){
      for(const [icon,name,,need] of mutations)if(q.known.length===need)rewards.push(icon+' Ny mutation! Välj '+name+' under Mutationer.');
      if(countQ(i)===6)rewards.push('🏅 Medalj i '+INF[SQ[i]][0]);
      if(q.known.length%5===0&&q.known.length<=surprises.length*5)rewards.push('🥚 Ett mysterieägg väntar i museet!');
-     save();wallet();msg='🧬 +2 DNA! '+msg
+     wallet();msg='🧬 +2 DNA! '+msg
     }
+    round.turn=turn+1;round.gain=gain;save();
     snd(550,1050);feedback.textContent=msg;readText=msg;
     const nextQ=buttonQ(pageQ,turn===2?'Se resultat':'Nästa fråga',()=>{if(++turn<3)ask();else finish()});
     nextQ.scrollIntoView({block:'nearest'})
@@ -1209,13 +1505,14 @@ function roundQ(i){
   }
  }
  function finish(){
+  delete qz.round;save();
   const msg='Tre rätt! Du fick '+gain+' DNA. '+rewards.join(' ');
   screenQ('Bra jobbat!',msg);leadQ('Tre rätt! +'+gain+' DNA');
   for(const name of rewards)nodeQ('p',name,pageQ,'hint');
   if(!gain)nodeQ('p','Du har klarat de här frågorna förut. Välj ett nytt ämne för mer DNA!');
   const bar=nodeQ('nav');buttonQ(bar,'Spela vidare',()=>lab.close());buttonQ(bar,'Tre till',()=>roundQ(i));linksQ()
  }
- ask()
+ if(turn===3)finish();else ask()
 }
 function museumQ(){
  const q=record(),left=Math.min(6,Math.floor(q.known.length/5))-q.prizes.filter(k=>surprises.includes(k)).length;

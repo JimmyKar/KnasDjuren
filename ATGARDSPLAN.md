@@ -8,22 +8,35 @@ Bocka av en rad först när kontrollen på samma rad är genomförd. Ta en etapp
 
 Första leveransen omfattar 1A–1E. De fem punkterna har kontrollerats med [sparskyddstestet](tests/sparskydd.py) och [spelartestet](tests/spelare.py) i Chromium. Vid provuppgradering från 13b76ea behöll testprofilen sina djur, fynd, quizresultat och sin manuella säkerhetskopia. Fysisk iPad, Safari och hemskärmsläge återstår.
 
-Nästa steg är 1F. Det nya lässkyddet lämnar en skadad sparning orörd. För att återställa den utan att förlora originalet behövs en separat kopia och möjlighet att exportera filen.
+Andra leveransen omfattar 1F–1H och 2A–2B. [Kopieringstestet](tests/kopior.py) öppnar en exporterad fil i en tom spelarlista, flyttar quizfrågorna och kontrollerar skadade filer. En uppgradering från 789f7ac har även provats med spelets vanliga HTML-fil. Inga för små knappar hittades vid kontroll av spelarval, quiz, bygge, Boet och världar i 390 × 844 och 1024 × 768.
+
+Beslut för 1G är att behålla reglerna för unga föräldrar och arv från andra profiler. En ärvd specialdel låser inte upp delen i byggmenyn. Högst 40 delar ryms på ungen. Om ett äldre spel redan har 30 djur och en pågående resa behålls även det nya djuret. Inga fler resor eller ägg kan påbörjas förrän det finns plats.
 
 - [x] **1A. Skydda sparningar.** Skilj en ny profil från en oläsbar sparning. Prova trasig JSON och ofullständiga djur. Originalet ska ligga kvar oförändrat och spelaren ska få ett begripligt meddelande.
 - [x] **1B. Visa lagringsfel.** Simulera fullt lagringsutrymme. Visa en varning och låt spelaren försöka spara igen utan att ladda om.
 - [x] **1C. Avveckla namnberoende nollställning.** Behåll befintliga säkerhetskopior. Kontrollera att start och spelarbyte aldrig raderar djur och att frivillig omstart och återställning fungerar.
 - [x] **1D. Reparera Boet.** Kontrollera båda föräldraplatserna. Ett ensamt djur ska aldrig kunna lägga ett ägg. Två olika djur ska fortsatt få en unge.
 - [x] **1E. Spara tillväxt per djur.** Mata en unge, byt djur och profil, ladda om och låt ungen växa färdigt. Vuxenstorlek får bara tillämpas en gång.
-- [ ] **1F. Utöka återställning.** Separera automatisk reservkopia från manuell omstart. Prova export och import i en tom profil och avvisa trasiga filer. Visa vad som återställs före bekräftelse.
-- [ ] **1G. Gränsfall.** Testa fullt stall med 30 djur, 40 delar per djur och arv mellan profiler. Ingen tyst radering. Besluta hur låsta delar och unga föräldrar ska hanteras innan spelreglerna ändras.
-- [ ] **1H. Återuppta quiz.** Ge frågorna stabila id:n som kan läsa dagens sparade index. Stäng efter fråga två, flytta en fråga i testbanken och fortsätt utan att få dubbla DNA-poäng. Kontrollera även alla tryckytor mot 44 × 44 px.
+- [x] **1F. Utöka återställning.** Separera automatisk reservkopia från manuell omstart. Prova export och import i en tom profil och avvisa trasiga filer. Visa vad som återställs före bekräftelse.
+- [x] **1G. Gränsfall.** Testa fullt stall med 30 djur, 40 delar per djur och arv mellan profiler. Ingen tyst radering. Besluta hur låsta delar och unga föräldrar ska hanteras innan spelreglerna ändras.
+- [x] **1H. Återuppta quiz.** Ge frågorna stabila id:n som kan läsa dagens sparade index. Stäng efter fråga två, flytta en fråga i testbanken och fortsätt utan att få dubbla DNA-poäng. Kontrollera även alla tryckytor mot 44 × 44 px.
 
 ## 2. Gör evolution begriplig i spelet
 
-- [ ] **2A. Rätta berättelsen.** Granska övergångarna mellan maneter, maskar, fiskar och fyrfotadjur. Märk grenbyten på kartan. Skilj på tillväxt, metamorfos och förändring över generationer. Kontrollera årtal och formuleringar mot biologiska källor.
-- [ ] **2B. Prova naturligt urval i liten skala.** Bygg Fjärilsängen med ärftliga färgskillnader, ändrad bakgrund och flera generationer. Låt barnet gissa först. Visa antal före och efter. Kontrollera att individer behåller färgen och att utfallet kan variera.
+- [x] **2A. Rätta berättelsen.** Granska övergångarna mellan maneter, maskar, fiskar och fyrfotadjur. Märk grenbyten på kartan. Skilj på tillväxt, metamorfos och förändring över generationer. Kontrollera årtal och formuleringar mot biologiska källor.
+- [x] **2B. Prova naturligt urval i liten skala.** Bygg Fjärilsängen med ärftliga färgskillnader, ändrad bakgrund och flera generationer. Låt barnet gissa först. Visa antal före och efter. Kontrollera att individer behåller färgen och att utfallet kan variera.
 - [ ] **2C. Testa förståelse.** Låt barn med en vuxen förklara varför en färg blev vanligare. Om svaret är att fjärilarna valde färg, justera simuleringen och pröva igen. Samla inga personuppgifter.
+
+### Så kan en vuxen prova 2C
+
+Låt barnet själv välja årstid och gissa vad som händer. Kör tre generationer. Byt årstid och stanna upp innan nästa gissning.
+
+1. Vilka fjärilar är svårast att hitta nu?
+2. När ni bytte årstid, vad hände med fjärilarna som redan fanns där?
+3. Varför tror du att det blev fler eller färre av en färg bland ungarna?
+4. Kommer det alltid att gå likadant om ni börjar om?
+
+Lyssna efter barnets egen förklaring. Ett barn som skiljer på en fjärils färg och antalet fjärilar i nästa generation har fångat en viktig poäng. [Simuleringstestet](tests/fjarilar.py) kontrollerar modellens beteende. Barnets förståelse behöver fortfarande prövas.
 
 ## 3. Variera resan och belöningarna
 

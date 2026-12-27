@@ -22,13 +22,33 @@ Leta efter **guldringar** redan i första steget. Tryck på den gula knappen hö
 | Grundviken | Vila på dina starka fenor i ringarna. |
 | Sumpen | Leta upp tre blad. |
 
-**Nytt i Cellflocken och Grundviken** är tolv egenskaper. I varje nytt steg gör du fyra val. Vissa val syns även när du kommer upp på land. Solfläckar kan ge ett stjärnmönster och benplåtar kan ge ett pansar.
+**Cellflocken och Grundviken** har tillsammans tolv egenskaper. I båda stegen gör du fyra val. Vissa val syns även när du kommer upp på land. Solfläckar kan ge ett stjärnmönster och benplåtar kan ge ett pansar.
+
+### Reskartan och livets träd
+
+Den mörka ringen visar nästa stopp. Följ förgreningarna till maneterna, maskarna och fiskarna. Kartan är en förenklad guide till spelets resa. Fantasidjuret står för sig självt.
+
+- **Tillväxt** är när en unge blir större.
+- **Metamorfos** är när samma djur ändrar kroppsform, som ett grodyngel som blir en groda.
+- **Evolution** är när ärftliga egenskaper blir vanligare eller ovanligare i en grupp under många generationer.
 
 ### För nyfikna barn och vuxna
 
 Tänk på evolutionen som ett träd med många grenar. Spelet låter dig besöka flera av dem. Maneter och fiskar har till exempel gemensamma förfäder långt tillbaka i tiden. Fiskar utvecklades alltså inte från dagens maneter. I spelet gör du egna val på några minuter. I naturen förändras grupper av levande varelser under många generationer.
 
 Läs mer om [flercelligt liv](https://en.wikipedia.org/wiki/Multicellular_organism) och [Tiktaalik](https://en.wikipedia.org/wiki/Tiktaalik), en fisk som levde för ungefär 375 miljoner år sedan.
+
+## 🦋 Fjärilsängen
+
+Tryck på **Quiz → Fjärilsängen** i djurbyggaren. Under resan når du samma äng via den gula uppdragsknappen och **Knaskampen**.
+
+1. Leta upp sex gröna och sex bruna fjärilar. Vilka är svårast att se?
+2. Gissa vilken färg som blir vanligare bland ungarna. Jämför antalen före och efter.
+3. Prova några generationer till, byt till höst och se om din gissning ändras.
+
+I den här modellen har varje generation tolv fjärilar. En unge får samma färg som en slumpvis vald förälder. Fjärilar som smälter in har större chans att bli valda. Slumpen gör att även den färg som syns bäst ibland kan bli vanligare. Om en färg försvinner helt behövs en ny omgång för att få tillbaka den. Här finns varken mutationer eller inflyttning.
+
+Ängen är ett frivilligt experiment utan poäng. När du lämnar den och öppnar den igen börjar du med sex av varje färg. En fråga att prata om tillsammans är varför färgerna blev olika vanliga trots att ingen fjäril bytte färg.
 
 ## Knaskampen – Evolutionens hemligheter
 
@@ -37,6 +57,8 @@ Möt Knopp, en liten cell som ställer **tre frågor åt gången**. Tryck på **
 Det finns 105 frågor, 15 i varje ämne. Frågor du ännu inte klarat kommer först. Varje fråga har tre bildsvar. Tryck på högtalaren för att höra frågan och svaren på svenska. Uppläsning använder webbläsarens talsyntes och behöver en fungerande svensk röst på enheten.
 
 Ta den tid du behöver. Om du gissar fel ger Knopp en ledtråd. Du får hela belöningen när du hittar rätt. Du kan stänga quizet när som helst. Varje rätt svar sparas direkt.
+
+**Quiz kvar** vid spelarens namn betyder att du har en runda att fortsätta. Öppna Knaskampen och tryck på **Fortsätt**. Efter två rätt går du direkt till fråga tre. Efter tre rätt kan du se resultatet. En spelare har en pågående runda åt gången. Om du byter ämne behåller du alla intjänade poäng.
 
 ### Vad får jag?
 
@@ -69,6 +91,7 @@ Frågorna är förenklade för barn. Här är några av de engelska uppslagsarti
 - [Celler](https://en.wikipedia.org/wiki/Cell_(biology)), [flercelligt liv](https://en.wikipedia.org/wiki/Multicellular_organism) och [evolution](https://en.wikipedia.org/wiki/Evolution)
 - [Maneter](https://en.wikipedia.org/wiki/Jellyfish), [fiskar](https://en.wikipedia.org/wiki/Fish) och [grodor](https://en.wikipedia.org/wiki/Frog)
 - [Fossil](https://en.wikipedia.org/wiki/Fossil), [trilobiter](https://en.wikipedia.org/wiki/Trilobite), [ammoniter](https://en.wikipedia.org/wiki/Ammonoidea) och [Anomalocaris](https://en.wikipedia.org/wiki/Anomalocaris)
+- [Naturligt urval](https://en.wikipedia.org/wiki/Natural_selection) och [tidiga fyrfotadjur](https://en.wikipedia.org/wiki/Ichthyostega)
 - [Fåglarnas ursprung](https://en.wikipedia.org/wiki/Origin_of_birds) och [mammutar](https://en.wikipedia.org/wiki/Mammoth)
 
 ## Efter evolutionen
@@ -83,6 +106,18 @@ Frågorna är förenklade för barn. Här är några av de engelska uppslagsarti
 
 Varje spelares djur, val, fynd och quizbelöningar sparas lokalt i webbläsaren på enheten. Behåll webbplatsens data för att behålla djuren. En påbörjad resa fortsätter i samma steg efter uppdateringen. Starta ett nytt djur om du vill prova ett nytt steg som ligger tidigare i resan.
 
+### Spara en kopia och flytta ett spel
+
+Öppna spelarvalet genom att trycka på ditt namn. Välj **Ändra spelare → spelarens namn → Sparfiler**.
+
+- **Exportera spel** laddar ned en JSON-fil med den spelarens djur, ägg, vänner, evolution, quiz och belöningar. Filen kan innehålla namn på djur och deras föräldrar. Förvara den privat.
+- **Importera ny spelare** finns i spelarvalet när det finns en ledig plats, även första gången spelet öppnas. Välj fil, kontrollera innehållet, skriv ett namn och tryck på **Skapa spelare**.
+- **Importera från fil** under Sparfiler ersätter en befintlig profils spel först när du bekräftar. Kontrollera profilnamn, antal djur och framsteg innan du trycker på **Ja, ersätt spelet**. Du kan avbryta förhandsvisningen.
+- **Visa automatisk kopia** visar den tidigare sparningen, om en finns. Kopian uppdateras när du spelar, normalt högst en gång i minuten under samma spelsession och även när du tar bort ett djur. En ny kopia ersätter den förra.
+- **Hämta tillbaka** under Ändra spelare visar en separat kopia från **Börja om från början**. Du får se vad du hämtar innan du bestämmer dig.
+
+De lokala kopiorna ligger på samma enhet som spelet. Om du tar bort spelaren eller rensar webbplatsens data kan kopiorna försvinna. Exportera en fil innan du byter enhet.
+
 ### När du fortsätter spela
 
 - Varje djur har en egen tillväxtmätare. När en unge äter frukt sparas framsteget, även om du senare väljer ett annat djur eller byter spelare.
@@ -93,11 +128,11 @@ Varje spelares djur, val, fynd och quizbelöningar sparas lokalt i webbläsaren 
 
 **Spara igen** betyder att ändringarna finns kvar i den öppna fliken. Låt fliken vara öppen, kontrollera ledigt utrymme med en vuxen och tryck på knappen. Om du stänger fliken innan sparningen lyckas kan du förlora de senaste ändringarna.
 
-**Kan inte läsas** betyder att spelet inte kunde öppna profilen. Sparningen lämnas kvar. Rensa inte webbplatsens data och ta inte bort spelaren. Det finns ännu ingen automatisk reparation av skadade sparningar.
+**Kan inte läsas** betyder att spelet inte kunde öppna profilen. Sparningen lämnas kvar. Rensa inte webbplatsens data och ta inte bort spelaren. Gå till **Sparfiler** och ladda ned originalet. Om det finns en automatisk kopia kan du förhandsvisa och återställa den. Du kan också läsa in en tidigare exporterad fil. Vid återställning sparas det oläsbara originalet separat.
 
 ## Fortsatt utveckling
 
-[Åtgärdsplanen](ATGARDSPLAN.md) visar vad som är klart och hur varje ändring ska testas. De första fem åtgärderna för sparningar, Boet och tillväxt är klara. Näst på tur står reservkopior, export och import. Sedan följer naturligt urval, större variation i spelet och fler grenar på livets träd.
+[Åtgärdsplanen](ATGARDSPLAN.md) visar vad som är klart och hur varje ändring ska testas. Nästa steg är att undersöka hur barn förstår Fjärilsängen och att variera aktiviteterna i de tidiga stegen.
 
 ## Teknik
 
