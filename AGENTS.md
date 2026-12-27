@@ -28,6 +28,8 @@ Lägen (`mode`, byts med `go()`): `cell` (alla evolutionsstadier), `build`, `pla
 | Världar | `WS`, äggens krav i `need`, ledtrådar i `HINT`, villkor i `can()`/`okPart()`, miljö i `deco()` |
 | Evolutionsstadier | Ordning `SQ` = 0 cell, .25 cellflock, .5 manet, .75 urmask, 1 fisk, 1.5 grundvik, 2 groddjur. Texter `INF`, mat per steg `NEZ`, val `UP`/`colonyParts`/`UM`/`UB`/`UF`/`shoalParts`/`UA`, effekter `EF` och `ef()`, ritning `DR` |
 | Fynd | `trails`, `placeFind`, `findStep`, `drawFind` och `mates` |
+| Unikt per stadium | `UNI` (egenskaper som bara verkar i sitt stadium, logik i `cellStep`, utseende i `marks`), `facts` (ett faktum per steg), `evoParts` (delen för tre fynd). Celldelning styrs av `soup.cells` och `ce.ready`, pulssimning av `ce.wait` och `ce.pulse` |
+| Djurets historia | `saga()`: valen sparas i djurets `saga` |
 | Från sump till land | `land()` översätter valen till riktiga delar |
 | Arv | `child()`, `grow()` (unge och vuxen) |
 | Spelare | `playAs()`, `pShow()`, `restartProfile()` |
@@ -41,16 +43,20 @@ Antalet låsta delar ska vara lika med antalet ägg (nu 15).
 
 Lägg till i `WS` och rita miljön i `deco()`. Uppdatera summorna `/15` i `hud()` och antalet låsta delar.
 
+### Lägga till en egenskap i ett stadium
+
+Varje stadium ska kännas eget. Lägg till i rätt valtabell och ge gärna en ny effekt i `UNI` i stället för att döpa om en befintlig. `choose()` visar alltid minst en unik. Skriv ett test i `tests/egenskaper.py`. Kom ihåg att `S.soup` är `null` medan rutan "Upp på land" visas.
+
 ## Sparad data
 
 - `knasdjur-sp`: spelarna, `[{id, name, ok, r1}]`
-- `knasdjur` (spelare med id `1`) och `knasdjur-<id>`: `{list, cur, un, eggs, pals, snd, soup, quiz, read}`
+- `knasdjur` (spelare med id `1`) och `knasdjur-<id>`: `{list, cur, un, eggs, pals, snd, soup, quiz, read, evo}`. `evo` är nycklar ur `evoParts`
 - `knasdjur-bak-<id>`: säkerhetskopia från "Börja om från början"
 - `knasdjur-auto-<id>` innehåller en tidigare fungerande sparning från `snapshot`. Spara huvudfilen först. Manuell omstart använder fortfarande sin egen nyckel.
 - `knasdjur-original-<id>` bevarar en oläsbar originalfil vid återställning. Den får inte ersättas av en annan skadad fil.
 - Filformatet är JSON med `format` KnasDjuren, `version` 1, `date` i millisekunder och `game` för en profil. Håll `validTransfer`, `unpackGame` och `decodeGame` i synk. Importera bara efter validering och förhandsvisning.
-- Ett djur: `{id, name, a, b, pat, sp: fem noder {x,y,r}, ps: delar {t,i,dx,dy,s,a,c}, fam, ung, growth}`
-- `soup`: pågående evolution, `{st, lv, n, pk, ts, up, finds}`. Saknat `finds` betyder noll fynd i aktuellt steg.
+- Ett djur: `{id, name, a, b, pat, sp: fem noder {x,y,r}, ps: delar {t,i,dx,dy,s,a,c}, fam, ung, growth, saga}`
+- `soup`: pågående evolution, `{st, lv, n, pk, ts, up, finds, cells}`. Saknat `finds` betyder noll fynd i aktuellt steg.
 
 `growth` lagras på djuret från 0 till 1. Saknat värde ger 0. Gamla `r1` kan finnas kvar men används inte för att nollställa någon profil.
 
@@ -60,6 +66,8 @@ Lägg till i `WS` och rita miljön i `deco()`. Uppdatera summorna `/15` i `hud()
 
 - `S.quiz` skapas vid behov för varje spelare. `known` innehåller frågornas id:n. Det första fältet på varje rad i `bank` är ett permanent numeriskt id, identiskt med indexet i tidigare versioner. Flytta hela rader med id och återanvänd aldrig ett id. Varje ämne har 15 id:n i följd. `questions` slår upp frågan via id. `S.quiz.round` sparar ämne, tre id:n, nästa fråga, DNA i rundan och belöningsmeddelanden. När `turn` är 3 återstår resultatet. Första alternativet i koden är rätt. `roundQ` blandar alternativen före visning.
 - `dna` är kvarvarande poäng, `prizes` innehåller upplåsta delar, färger och mönster. `pet` är index i `exhibits` eller −1. `mutation` är valfritt index i `mutations`. Medaljer, antal fossil och återstående mysterieägg beräknas från svar och priser.
+- `miles` är mål vid 40, 60, 80 och 105 rätt. De räknas fram ur `known` och sparas inte. `owned(t)` avgör om en quiz- eller fynddel får användas.
+- Felsvar ska vara rimliga men säkert fel. Undvik svar som röjer sig på längden.
 - Behåll nycklarna i `labParts` och ordningen i `exhibits` och `mutations`. Quizdelar har flaggan `quiz` och ingår inte i världarnas `LOCK`. De får inte slumpas fram av `rnd` eller som överraskning i `child`.
 - Prova högtalaren på en enhet med svensk röst vid ändringar av uppläsning.
 
@@ -80,6 +88,7 @@ python3 stadier.py   # övergångarna mellan evolutionsstadierna
 python3 kopior.py    # export, import, återställning, återupptaget quiz, fullt stall och arv
 python3 fjarilar.py  # reskarta, arv, miljöbyte och variation med fast slumpfrö
 python3 quiz.py      # 105 frågor, ledtrådar, omspel, DNA, museum, profiler och verkstad
+python3 egenskaper.py # unika egenskaper, celldelning, pulssimning, fynddelar och historia
 python3 fynd.py      # uppdrag, hjälpare, val och sparade fynd
 python3 varldar.py   # alla ägg går att få med rätt del, och bara då; superkrafter
 python3 boet.py      # ägg, arv, uppväxt

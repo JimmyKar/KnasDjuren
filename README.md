@@ -16,7 +16,7 @@ Tryck på **högtalaren** så läser spelet upp det som syns. Tryck sedan på **
 
 Håll fingret där du vill simma. Ät färgade prickar och små byten för att växa. Maten sätter färg på djuret. När du växer får du välja en av tre egenskaper. Vill du svänga snabbare, få bättre skydd eller ta hjälp av en vän?
 
-Leta efter **guldringar** redan i första steget. Tryck på den gula knappen högst upp för att pausa, få en ledtråd och läsa en kort faktatext om livet i havet. Tre fynd ger en extra vän som samlar mat åt dig resten av steget. Uppdragen är frivilliga.
+Leta efter **guldringar** redan i första steget. Tryck på den gula knappen högst upp för att pausa, få en ledtråd och läsa en kort faktatext om livet i havet. Tre fynd ger en extra vän som samlar mat åt dig resten av steget och en egen djurdel från stadiet. Uppdragen är frivilliga.
 
 | Steg | Uppdrag |
 | --- | --- |
@@ -29,6 +29,20 @@ Leta efter **guldringar** redan i första steget. Tryck på den gula knappen hö
 | Sumpen | Leta upp tre blad. |
 
 **Cellflocken och Grundviken** har tillsammans tolv egenskaper. I båda stegen gör du fyra val. Vissa val syns även när du kommer upp på land. Solfläckar kan ge ett stjärnmönster och benplåtar kan ge ett pansar.
+
+### Varje stadium har något eget
+
+| Steg | Bara här | Del för tre fynd |
+| --- | --- | --- |
+| Ursörjan | Gröna korn ger mat i solen, vilokapsel skyddar | Cellpiska |
+| Cellflocken | Ät och tryck på dig själv för att dela dig | Cellkrage |
+| Manethavet | Tryck i takt för att pulsa framåt, nässelceller söver stora | Manettrådar |
+| Havsbottnen | Gräv fram mat, skjut fart med ringmuskler | Grävhatt |
+| Urhavet | Sidolinjen visar var de stora är, ljus mage gömmer dig | Sidolinje |
+| Grundviken | Armben knuffar undan stora, lungor ger fart | Armfenor |
+| Sumpen | Lång tunga fångar flugor, hoppben hoppar | Fjädergälar |
+
+Vissa val har en nackdel. Pansar skyddar men är tungt. Ljus lockar mat men också stora djur. Varje gång du växer får du ett nytt faktum. Under **Mina djur → Historia** ser du vilken väg just det djuret tog.
 
 ### Reskartan och livets träd
 
@@ -74,6 +88,7 @@ Ta den tid du behöver. Om du gissar fel ger Knopp en ledtråd. Du får hela bel
 | Var tredje ny fråga upp till 27 | Ett av nio fossil i evolutionsmuseet. Tryck på det för att se en animation och höra eller läsa fakta. Din senaste vän följer med ut i världarna. Du kan byta vän i museet. |
 | 3, 9 och 15 olika frågor | Blixtspår, Stjärndrag och Bubbelskal. Välj en i taget under **Mutationer** för fart, längre räckvidd eller skydd mot att tappa mat under evolutionen. I naturen kan djur inte välja mutationer. |
 | Var femte ny fråga upp till 30 | Ett mysterieägg som du öppnar i museet. Sex ägg ger totalt två djurdelar och fyra färger. |
+| 40, 60, 80 och 105 frågor | Rymdmönster, kroppen Långhals, guld och silver, Livsträdskrona. |
 | Sex frågor inom samma ämne | En medalj vid ämnet. Det finns sju att samla. |
 
 ### DNA-verkstaden
@@ -102,7 +117,7 @@ Frågorna är förenklade för barn. Här är några av de engelska uppslagsarti
 
 ## Efter evolutionen
 
-- **Bygge:** 82 delar som ger egenskaper (fart, hopp, simma, flyga, styrka, syn, charm, värme, aptit), plus kroppar, färger och mönster
+- **Bygge:** 90 delar som ger egenskaper (fart, hopp, simma, flyga, styrka, syn, charm, värme, aptit), plus kroppar, färger och mönster
 - **Fem världar:** Ängen, Havet, Månen, Djungeln, Isen, med 15 ägg som ger nya delar
 - **Superkrafter:** eld, trumpet, blixt, bubbla, prutt
 - **Boet:** två djur får en unge som ärver från båda

@@ -11,7 +11,7 @@ with P() as p:
         g.fill('#pn','Alfa');g.click('#po');g.wait_for_timeout(300);assert sagt()=='','av från början'
         g.click('#talk');t=sagt();assert 'Ursörjan' in t and '0 av 3' in t,t;g.screenshot(path=f'/tmp/las{w}a.png')
         g.click('#talkA');assert 'läser jag allt' in sagt()
-        g.evaluate("S.soup.lv=1;choose()");g.wait_for_timeout(300);t=sagt();assert 'Välj en del' in t and t.count('|')==3,t
+        g.evaluate("S.soup.lv=1;choose()");g.wait_for_timeout(300);t=sagt();assert 'Välj en del' in t and t.count('|')==4,t
         g.evaluate("speakAll(whatNow())");g.wait_for_timeout(15);assert g.locator('.reading').count()>=1;g.screenshot(path=f'/tmp/las{w}b.png')
         g.click('#pk button >> nth=0');g.wait_for_timeout(100);sagt()
         g.evaluate("S.soup.st=2;next()");g.wait_for_timeout(300);t=sagt();assert 'Upp på land' in t,t

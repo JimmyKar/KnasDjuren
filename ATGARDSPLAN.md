@@ -40,10 +40,12 @@ Lyssna efter barnets egen förklaring. Ett barn som skiljer på en fjärils fär
 
 ## 3. Variera resan och belöningarna
 
-- [ ] **3A. Prototypa två skilda aktiviteter.** Prova celldelning och samarbete i Cellflocken samt pulssimning i Manethavet. Mät hur ofta ett barn behöver hjälp. Utöka sedan till grävning, stim, fenstöd och fukt i övriga miljöer.
-- [ ] **3B. Ge egenskaper avvägningar.** Testa exempelvis pansar mot fart och päls mot värme. Kontrollera att flera byggen kan nå målen utan att spelaren fastnar.
+Klart i kod och automatiska tester ([egenskaper](tests/egenskaper.py), [quiz](tests/quiz.py)): celldelning, pulssimning, två unika egenskaper, en unik del och egna fakta per stadium, djurets historia, för- och nackdelar, rimliga felsvar i alla 105 frågor och mål vid 40, 60, 80 och 105. Resans längd och att stadierna delvis liknar varandra är godkänt av spelets ägare. Svensk uppläsning finns i hela spelet och ersätter behovet av bildfrågor tills vidare. Kvar i 3C är frivillig repetition. Hur ofta barn behöver hjälp med de nya aktiviteterna är inte observerat.
+
+- [x] **3A. Prototypa två skilda aktiviteter.** Prova celldelning och samarbete i Cellflocken samt pulssimning i Manethavet. Mät hur ofta ett barn behöver hjälp. Utöka sedan till grävning, stim, fenstöd och fukt i övriga miljöer.
+- [x] **3B. Ge egenskaper avvägningar.** Testa exempelvis pansar mot fart och päls mot värme. Kontrollera att flera byggen kan nå målen utan att spelaren fastnar.
 - [ ] **3C. Förbättra quiz.** Börja med bildfrågor och gå vidare till förutsägelser. Ersätt uppenbart orimliga felsvar i svårare frågor. Testa frivillig repetition och svensk uppläsning.
-- [ ] **3D. Balansera slutet.** Alla nuvarande köp kostar 145 av 210 DNA. Prova nya mål vid 40, 60, 80 och 105 klarade frågor. Behåll redan intjänade belöningar och undvik krav på perfekta svar.
+- [x] **3D. Balansera slutet.** Alla nuvarande köp kostar 145 av 210 DNA. Prova nya mål vid 40, 60, 80 och 105 klarade frågor. Behåll redan intjänade belöningar och undvik krav på perfekta svar.
 
 ## 4. Bygg vidare på utvärderade idéer
 
