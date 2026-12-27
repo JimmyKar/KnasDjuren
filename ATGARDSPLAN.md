@@ -49,7 +49,9 @@ Klart i kod och automatiska tester ([egenskaper](tests/egenskaper.py), [quiz](te
 
 ## 4. Bygg vidare på utvärderade idéer
 
-- [ ] **4A. Livets träd.** Bygg först två spelbara sidogrenar, exempelvis blötdjur och leddjur. Kontrollera att barnet kan återvända till en gren och att äldre sparningar hamnar rätt.
+4A är klar i kod och tester ([grenar](tests/grenar.py)): bläckfiskar och leddjur, två stadier var, med egna egenskaper, fakta, fynd och färdiga djur. Barnet kan börja direkt vid förgreningen. Äldre pågående resor fortsätter på fiskarnas gren, och en resa på Havsbottnen kommer till valet. Quizet har ännu inga egna ämnen för sidogrenarna.
+
+- [x] **4A. Livets träd.** Bygg först två spelbara sidogrenar, exempelvis blötdjur och leddjur. Kontrollera att barnet kan återvända till en gren och att äldre sparningar hamnar rätt.
 - [ ] **4B. Ekosystem.** Prova en årstidsväxling innan fler miljöer byggs. Knyt den till egenskaper, föda och ett enkelt släktträd. Följ upp vilka val barnen faktiskt gör.
 
 ## Kontroll före varje spelsläpp

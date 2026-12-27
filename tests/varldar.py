@@ -4,7 +4,7 @@ with P() as p:
     b=p.chromium.launch();er=[]
     def page(w,h):
         g=b.new_page(viewport={'width':w,'height':h});g.on('pageerror',lambda e:er.append(str(e)));g.route('**/fonts.g*/**',lambda r:r.abort())
-        (g.goto(URL),g.evaluate("players=[{id:'1',name:'T',ok:1}];saveP();playAs('1')"));[(g.click('#skip'),g.click('#skip'),g.click('#lok')) for _ in range(g.evaluate("SQ.length"))];g.wait_for_timeout(300);return g
+        (g.goto(URL),g.evaluate("players=[{id:'1',name:'T',ok:1}];saveP();playAs('1')"));[(g.click('#skip'),g.click('#skip'),g.click('#dBr .fisk') if g.is_visible('#dBr') else None,g.click('#lok')) for _ in range(g.evaluate("SQ.length"))];g.wait_for_timeout(300);return g
     g=page(1080,760)
     # äggtest: utan och med rätt del, simulerat med spelets egen fysik
     res=g.evaluate("""()=>{const out=[];const base=()=>{const q=copy(START);q.ps=[part('paw',1,0,.6),part('paw',3,0,.6),part('small',4,0,-.3)];return q};

@@ -37,6 +37,7 @@ with sync_playwright() as p:
                     g.locator('#pk button').first.tap()
                 assert g.evaluate('new Set(S.soup.up).size') == 4
             g.evaluate('next()')
+            if g.is_visible('#dBr'): g.tap('#dBr .fisk')
             assert g.evaluate('!S.soup||!S.soup.finds')
             g.tap('#lok')
         g.close()

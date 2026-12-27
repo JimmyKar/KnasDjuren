@@ -42,6 +42,18 @@ Leta efter **guldringar** redan i första steget. Tryck på den gula knappen hö
 | Grundviken | Armben knuffar undan stora, lungor ger fart | Armfenor |
 | Sumpen | Lång tunga fångar flugor, hoppben hoppar | Fjädergälar |
 
+### Välj gren på livets träd
+
+Efter Havsbottnen väljer du gren. Alla tre har gemensamma förfäder långt tillbaka i tiden.
+
+| Gren | Steg | Bara här |
+| --- | --- | --- |
+| Fiskar | Urhavet, Grundviken, Sumpen | Fenor blir ben |
+| Bläckfiskar | Skalhavet, Bläckfiskrevet | Vattenstråle, bläckmoln, färgbyte och åtta snabba armar |
+| Leddjur | Trilobitbottnen, Mosslandet | Rulla ihop dig, byt skal, få vingar och en myrstack |
+
+Tre fynd i de nya stegen ger Spiralskal, Bläckarm, Fasettöga och Trollslända. Har du valt gren en gång kan du trycka på **Mina djur → Börja vid förgreningen** för att prova en annan direkt.
+
 Vissa val har en nackdel. Pansar skyddar men är tungt. Ljus lockar mat men också stora djur. Varje gång du växer får du ett nytt faktum. Under **Mina djur → Historia** ser du vilken väg just det djuret tog.
 
 ### Reskartan och livets träd
@@ -117,7 +129,7 @@ Frågorna är förenklade för barn. Här är några av de engelska uppslagsarti
 
 ## Efter evolutionen
 
-- **Bygge:** 90 delar som ger egenskaper (fart, hopp, simma, flyga, styrka, syn, charm, värme, aptit), plus kroppar, färger och mönster
+- **Bygge:** 94 delar som ger egenskaper (fart, hopp, simma, flyga, styrka, syn, charm, värme, aptit), plus kroppar, färger och mönster
 - **Fem världar:** Ängen, Havet, Månen, Djungeln, Isen, med 15 ägg som ger nya delar
 - **Superkrafter:** eld, trumpet, blixt, bubbla, prutt
 - **Boet:** två djur får en unge som ärver från båda

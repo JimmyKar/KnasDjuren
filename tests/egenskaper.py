@@ -30,12 +30,12 @@ with P() as p:
           ny(1.5,['lung']);kor(1.2);r.lung=ce.air>4;
           ny(2,['tung']);ce.f=[{x:ce.x+cR()*5,y:ce.y,c:FC[0],p:0}];cellStep(.02);r.tung=S.soup.n>=1&&!!ce.tong;
           // varje val innehåller något eget, och alla går att välja
-          r.val=SQ.every(st=>{ny(st,[]);S.soup.lv=1;for(let i=0;i<8;i++){choose();const t=$('pk').textContent;if(!UNI[st].some(k=>t.includes(OPT()[k][0]))||$('pkF').textContent.length<20)return false}$('pick').hidden=true;return true});
+          r.val=ALL.every(st=>{ny(st,[]);S.soup.lv=1;for(let i=0;i<8;i++){choose();const t=$('pk').textContent;if(!UNI[st].some(k=>t.includes(OPT()[k][0]))||$('pkF').textContent.length<20)return false}$('pick').hidden=true;return true});
           return r}""")
         fel={k:v for k,v in ut.items() if v is False};print(w,ut['stracka'],'fel:',fel);assert not fel
         # stadiets del låses upp av tre fynd och följer med i sparning och export
-        assert g.evaluate("""()=>{for(const st of SQ){S.soup={...soupNew(),st,finds:2};soupIn();ce.f=[];ce.o=[];ce.goal.x=ce.x;ce.goal.y=ce.y;for(let i=0;i<60&&S.soup.finds<3;i++)cellStep(.02)}
-          save();return S.evo.length===7&&Object.keys(evoParts).every(owned)&&validTransfer(decodeGame(localStorage[key('1')]))}""")
+        assert g.evaluate("""()=>{for(const st of ALL){S.soup={...soupNew(),st,finds:2};soupIn();ce.f=[];ce.o=[];ce.goal.x=ce.x;ce.goal.y=ce.y;for(let i=0;i<60&&S.soup.finds<3;i++)cellStep(.02)}
+          save();return S.evo.length===11&&Object.keys(evoParts).every(owned)&&validTransfer(decodeGame(localStorage[key('1')]))}""")
         for st,up in((.25,['delsn','ringd','band']),(.5,['nassel','glid','trad']),(1,['sidol','skugg','fena'])):
             g.evaluate("([st,up])=>{S.soup={...soupNew(),st,up,lv:3,pk:3,cells:5,ts:{'#e85d9e':9,'#ffc02e':5}};soupIn();cz=ZO[3];ce.ready=st===.25?.1:0}",[st,up]);g.wait_for_timeout(500);g.screenshot(path=f'/tmp/eg{w}-{st}.png')
         g.evaluate("S.soup.up=['gron'];S.soup.lv=2;S.soup.st=.5;choose()");g.wait_for_timeout(200);g.screenshot(path=f'/tmp/eg{w}-val.png');g.evaluate("$('pick').hidden=true")

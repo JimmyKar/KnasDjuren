@@ -13,6 +13,7 @@ with P() as p:
         if last=='small': g.evaluate("ce.f=[];ce.o.forEach(o=>{if(o.k<1){o.x=ce.x+5;o.y=ce.y}})")
         g.mouse.move(800,300);g.mouse.down()
         for i in range(1500):
+            if g.is_visible('#dBr'): g.mouse.up();g.click('#dBr .fisk')
             if g.is_visible('#land'):break
             g.mouse.move(540+math.cos(i*.09)*380,380+math.sin(i*.09)*230);g.wait_for_timeout(100)
         print(i,g.evaluate('[S.soup,ce.x,ce.y,ce.f.length,ce.f.slice(0,3),ce.o.length]') if not g.is_visible('#land') else 'ok');g.mouse.up();t=g.inner_text('#lh');g.click('#lok');g.wait_for_timeout(700)

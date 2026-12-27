@@ -27,6 +27,7 @@ Lägen (`mode`, byts med `go()`): `cell` (alla evolutionsstadier), `build`, `pla
 | Superkrafter | `PW` och `power()` |
 | Världar | `WS`, äggens krav i `need`, ledtrådar i `HINT`, villkor i `can()`/`okPart()`, miljö i `deco()` |
 | Evolutionsstadier | Ordning `SQ` = 0 cell, .25 cellflock, .5 manet, .75 urmask, 1 fisk, 1.5 grundvik, 2 groddjur. Texter `INF`, mat per steg `NEZ`, val `UP`/`colonyParts`/`UM`/`UB`/`UF`/`shoalParts`/`UA`, effekter `EF` och `ef()`, ritning `DR` |
+| Livets träd | `PATH` (vägarna `fisk`, `black`, `led`), `ALL` (alla `st`), `fork()` (valet efter urmasken), `sideOpt`, `sideBody()` (färdigt djur), `sideLine()` (karta). Sidostadier: 10 Skalhavet, 11 Bläckfiskrevet, 20 Trilobitbottnen, 21 Mosslandet. `SQ` är bara fiskvägen och styr också quizets ämnen, så lägg inte in sidostadier där |
 | Fynd | `trails`, `placeFind`, `findStep`, `drawFind` och `mates` |
 | Unikt per stadium | `UNI` (egenskaper som bara verkar i sitt stadium, logik i `cellStep`, utseende i `marks`), `facts` (ett faktum per steg), `evoParts` (delen för tre fynd). Celldelning styrs av `soup.cells` och `ce.ready`, pulssimning av `ce.wait` och `ce.pulse` |
 | Djurets historia | `saga()`: valen sparas i djurets `saga` |
@@ -50,13 +51,13 @@ Varje stadium ska kännas eget. Lägg till i rätt valtabell och ge gärna en ny
 ## Sparad data
 
 - `knasdjur-sp`: spelarna, `[{id, name, ok, r1}]`
-- `knasdjur` (spelare med id `1`) och `knasdjur-<id>`: `{list, cur, un, eggs, pals, snd, soup, quiz, read, evo}`. `evo` är nycklar ur `evoParts`
+- `knasdjur` (spelare med id `1`) och `knasdjur-<id>`: `{list, cur, un, eggs, pals, snd, soup, quiz, read, evo, grenar}`. `evo` är nycklar ur `evoParts`, `grenar` är vilka grenar som provats
 - `knasdjur-bak-<id>`: säkerhetskopia från "Börja om från början"
 - `knasdjur-auto-<id>` innehåller en tidigare fungerande sparning från `snapshot`. Spara huvudfilen först. Manuell omstart använder fortfarande sin egen nyckel.
 - `knasdjur-original-<id>` bevarar en oläsbar originalfil vid återställning. Den får inte ersättas av en annan skadad fil.
 - Filformatet är JSON med `format` KnasDjuren, `version` 1, `date` i millisekunder och `game` för en profil. Håll `validTransfer`, `unpackGame` och `decodeGame` i synk. Importera bara efter validering och förhandsvisning.
-- Ett djur: `{id, name, a, b, pat, sp: fem noder {x,y,r}, ps: delar {t,i,dx,dy,s,a,c}, fam, ung, growth, saga}`
-- `soup`: pågående evolution, `{st, lv, n, pk, ts, up, finds, cells}`. Saknat `finds` betyder noll fynd i aktuellt steg.
+- Ett djur: `{id, name, a, b, pat, sp: fem noder {x,y,r}, ps: delar {t,i,dx,dy,s,a,c}, fam, ung, growth, saga, gren}`
+- `soup`: pågående evolution, `{st, lv, n, pk, ts, up, finds, cells, fork}`. `fork` betyder att grenvalet väntar. Saknat `finds` betyder noll fynd i aktuellt steg.
 
 `growth` lagras på djuret från 0 till 1. Saknat värde ger 0. Gamla `r1` kan finnas kvar men används inte för att nollställa någon profil.
 
@@ -89,6 +90,7 @@ python3 kopior.py    # export, import, återställning, återupptaget quiz, full
 python3 fjarilar.py  # reskarta, arv, miljöbyte och variation med fast slumpfrö
 python3 quiz.py      # 105 frågor, ledtrådar, omspel, DNA, museum, profiler och verkstad
 python3 egenskaper.py # unika egenskaper, celldelning, pulssimning, fynddelar och historia
+python3 grenar.py    # förgreningen, bläckfiskar och leddjur
 python3 fynd.py      # uppdrag, hjälpare, val och sparade fynd
 python3 varldar.py   # alla ägg går att få med rätt del, och bara då; superkrafter
 python3 boet.py      # ägg, arv, uppväxt
