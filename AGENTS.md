@@ -1,0 +1,67 @@
+# Instruktioner för agenter
+
+Läs detta innan du ändrar något. Riktiga barn spelar spelet, och **allt som pushas till `main` går ut till dem direkt**.
+
+## Regler
+
+1. **Förstör aldrig sparade djur.** De finns bara i `localStorage` på barnens iPad. Behåll nycklar, id:n och fältnamn, eller konvertera gammal data. Ta inte bort en del ur `D` och byt inte dess nyckel, eftersom sparade djur pekar på den.
+2. **Inga personuppgifter i förrådet.** Det är publikt. Barnens namn får inte finnas i kod, tester, commits eller dokumentation.
+3. **All text i spelet är på svenska**, kort och enkel. En 6-åring ska klara sig på bilder och symboler.
+4. **Snällt innehåll:** ingen död, inget blod, ingen reklam, inga köp, ingen kontakt med andra på nätet. Stora djur knuffas bara.
+5. **Evolutionen ska stämma i stora drag.** Kontrollera fakta och årtal innan du ändrar eller lägger till stadier.
+6. **Egna figurer.** Kopiera inte figurer, namn eller grafik från andra spel.
+7. Peka fungerar på iPad: knappar minst 44 px, inget som kräver tangentbord eller hovring. Nypzoom är avstängd med flit.
+8. Kör testerna före push. Ändra `index.html` direkt, utan byggsteg eller minifiering.
+
+## Koden i `index.html`
+
+Skriptet ligger i ett block `{ ... }` sist i filen. Avsnitten har rubrikkommentarer (`// Delar`, `// Sparat`, `// Rita djur`, `// Bygge`, `// Världar`, `// Boet`, `// Ursörjan`, `// Styrning`, `// Spelare`).
+
+Lägen (`mode`, byts med `go()`): `cell` (alla evolutionsstadier), `build`, `play`, `bo`. `loop()` anropar rätt steg- och ritfunktion.
+
+| Vad | Var |
+|---|---|
+| Djurdelar | `D`: `n` namn, `k` flik (`o` ögon, `m` mun, `b` ben och armar, `v` vingar, `e` huvud, `r` rygg och svans), `s` egenskaper, `d` ritfunktion, eller `leg`/`w`/`f` för ben. Flaggor: `lock` (kräver ägg), `pw` superkraft, `fly`, `light`, `dig`, `out` (pekar utåt), `far` (kopia bakom kroppen), `back`, `front` |
+| Kroppar, färger, mönster | `BODY` (alltid fem noder), `COL`, `PAT` (mönstren ritas i `drawC`) |
+| Egenskaper | `SX` (namn, färg, symbol) och `stats()` (0–10) |
+| Superkrafter | `PW` och `power()` |
+| Världar | `WS`, äggens krav i `need`, ledtrådar i `HINT`, villkor i `can()`/`okPart()`, miljö i `deco()` |
+| Evolutionsstadier | Ordning `SQ` = 0 cell, .5 manet, .75 urmask, 1 fisk, 2 groddjur. Texter `INF`, mat per steg `NEZ`, val `UP`/`UM`/`UB`/`UF`/`UA`, effekter `EF` och `ef()`, ritning `DR` |
+| Från sump till land | `land()` översätter valen till riktiga delar |
+| Arv | `child()`, `grow()` (unge och vuxen) |
+| Spelare | `playAs()`, `pShow()`, `wipe()` |
+
+### Lägga till en del
+
+Lägg en rad i `D` med `s`, `n`, `k` och `d`. Den dyker upp i rätt flik, i slumpade djur och i arvet av sig själv. Justera ikonstorleken i `IS` om den blir för stor. Obs: vännerna i världarna slumpas fram med fast frö ur olåsta delar, så nya olåsta delar kan ändra hur de ser ut.
+Antalet låsta delar ska vara lika med antalet ägg (nu 15).
+
+### Lägga till en värld
+
+Lägg till i `WS` och rita miljön i `deco()`. Uppdatera summorna `/15` i `hud()` och antalet låsta delar.
+
+## Sparad data
+
+- `knasdjur-sp`: spelarna, `[{id, name, ok, r1}]`
+- `knasdjur` (spelare med id `1`) och `knasdjur-<id>`: `{list, cur, un, eggs, pals, snd, soup}`
+- `knasdjur-bak-<id>`: säkerhetskopia från "Börja om från början"
+- Ett djur: `{id, name, a, b, pat, sp: fem noder {x,y,r}, ps: delar {t,i,dx,dy,s,a,c}, fam, ung}`
+- `soup`: pågående evolution, `{st, lv, n, pk, ts, up}`
+
+`resetDue()` är en engångsnollställning för en spelare, styrd av flaggan `r1`. Den gör inget mer när den körts en gång.
+
+## Tester
+
+```
+pip install playwright && playwright install chromium
+cd tests
+python3 stadier.py   # övergångarna mellan evolutionsstadierna
+python3 varldar.py   # alla ägg går att få med rätt del, och bara då; superkrafter
+python3 boet.py      # ägg, arv, uppväxt
+python3 spelare.py   # flera spelare, börja om, hämta tillbaka
+python3 speltid.py   # hur lång tid stadierna tar (snabb spelare och barn)
+```
+
+`bygg.py` gör en testkopia där spelets variabler nås från `page.evaluate`. Skärmbilder hamnar i `/tmp`. Titta på dem efter ändringar i grafiken, i både iPad- och mobilstorlek.
+
+Inte testat automatiskt: riktig iPad, Safari och hemskärmsläget.
