@@ -83,6 +83,10 @@ Frågorna är förenklade för barn. Här är några av de engelska uppslagsarti
 
 Varje spelares djur, val, fynd och quizbelöningar sparas lokalt i webbläsaren på enheten. Behåll webbplatsens data för att behålla djuren. En påbörjad resa fortsätter i samma steg efter uppdateringen. Starta ett nytt djur om du vill prova ett nytt steg som ligger tidigare i resan.
 
+## Fortsatt utveckling
+
+[Åtgärdsplanen](ATGARDSPLAN.md) visar vad som är klart och hur varje ändring ska testas. Första etappen gäller sparningar, Boet och ungarnas tillväxt. Sedan följer naturligt urval, större variation i spelet och fler grenar på livets träd.
+
 ## Teknik
 
 Allt ligger i `index.html`: HTML, CSS och JavaScript med canvas, utan ramverk och utan byggsteg. GitHub Pages publicerar `main` automatiskt, oftast inom en minut. Webbläsaren kan visa en gammal version i upp till cirka tio minuter.
