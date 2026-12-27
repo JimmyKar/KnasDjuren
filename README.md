@@ -86,7 +86,7 @@ I den här modellen har varje generation tolv fjärilar. En unge får samma fär
 
 Möt Knopp, en liten cell som ställer **tre frågor åt gången**. Tryck på **Tre frågor** när ett steg är klart. Vill du spela en annan gång? Öppna den gula uppdragsknappen och välj **Knaskampen**, eller tryck på **Quiz** i djurbyggaren.
 
-Det finns 105 frågor, 15 i varje ämne. Frågor du ännu inte klarat kommer först. Varje fråga har tre bildsvar. Tryck på högtalaren för att höra frågan och svaren på svenska. Uppläsning använder webbläsarens talsyntes och behöver en fungerande svensk röst på enheten.
+Det finns 135 frågor, 15 i varje ämne. Två av ämnena handlar om bläckfiskar och leddjur. Frågor som du inte klarat på första försöket kan du öva på med **Öva på svåra frågor**. Frågor du ännu inte klarat kommer först. Varje fråga har tre bildsvar. Tryck på högtalaren för att höra frågan och svaren på svenska. Uppläsning använder webbläsarens talsyntes och behöver en fungerande svensk röst på enheten.
 
 Ta den tid du behöver. Om du gissar fel ger Knopp en ledtråd. Du får hela belöningen när du hittar rätt. Du kan stänga quizet när som helst. Varje rätt svar sparas direkt.
 
@@ -100,12 +100,12 @@ Ta den tid du behöver. Om du gissar fel ger Knopp en ledtråd. Du får hela bel
 | Var tredje ny fråga upp till 27 | Ett av nio fossil i evolutionsmuseet. Tryck på det för att se en animation och höra eller läsa fakta. Din senaste vän följer med ut i världarna. Du kan byta vän i museet. |
 | 3, 9 och 15 olika frågor | Blixtspår, Stjärndrag och Bubbelskal. Välj en i taget under **Mutationer** för fart, längre räckvidd eller skydd mot att tappa mat under evolutionen. I naturen kan djur inte välja mutationer. |
 | Var femte ny fråga upp till 30 | Ett mysterieägg som du öppnar i museet. Sex ägg ger totalt två djurdelar och fyra färger. |
-| 40, 60, 80 och 105 frågor | Rymdmönster, kroppen Långhals, guld och silver, Livsträdskrona. |
-| Sex frågor inom samma ämne | En medalj vid ämnet. Det finns sju att samla. |
+| 40, 60, 80, 105 och 135 frågor | Rymdmönster, kroppen Långhals, guld och silver, Livsträdskrona, Professorshatt. |
+| Sex frågor inom samma ämne | En medalj vid ämnet. Det finns nio att samla. |
 
 ### DNA-verkstaden
 
-Spara till en favorit eller lås upp allt för 145 DNA. Du kan tjäna 210 DNA totalt. DNA är poäng i spelet. Det kostar inga riktiga pengar.
+Spara till en favorit eller lås upp allt för 145 DNA. Du kan tjäna 270 DNA totalt. DNA är poäng i spelet. Det kostar inga riktiga pengar.
 
 | Belöning | DNA | Flik i bygget |
 | --- | ---: | --- |
@@ -127,12 +127,23 @@ Frågorna är förenklade för barn. Här är några av de engelska uppslagsarti
 - [Naturligt urval](https://en.wikipedia.org/wiki/Natural_selection) och [tidiga fyrfotadjur](https://en.wikipedia.org/wiki/Ichthyostega)
 - [Fåglarnas ursprung](https://en.wikipedia.org/wiki/Origin_of_birds) och [mammutar](https://en.wikipedia.org/wiki/Mammoth)
 
+## Årstider på Ängen
+
+Årstiden växlar av sig själv. Du kan också trycka på årstiden högst upp. På vintern är det kallt och ont om mat. Djuret kan klara sig på tre sätt:
+
+- **Varm päls:** bygg med Värme 3 eller mer.
+- **Flytta söderut:** bygg med Flyga 3 eller mer och tryck på knappen.
+- **Sova i ide:** ät sex frukter på hösten och gå in i grottan på vintern.
+
+Klarar du alla tre får du **Frostvingen**. Det går aldrig att förlora, bara att frysa och gå långsamt.
+
 ## Efter evolutionen
 
-- **Bygge:** 94 delar som ger egenskaper (fart, hopp, simma, flyga, styrka, syn, charm, värme, aptit), plus kroppar, färger och mönster
+- **Bygge:** 96 delar som ger egenskaper (fart, hopp, simma, flyga, styrka, syn, charm, värme, aptit), plus kroppar, färger och mönster
 - **Fem världar:** Ängen, Havet, Månen, Djungeln, Isen, med 15 ägg som ger nya delar
 - **Superkrafter:** eld, trumpet, blixt, bubbla, prutt
 - **Boet:** två djur får en unge som ärver från båda
+- **Släktträd:** Mina djur → Familj visar föräldrar, mor- och farföräldrar och ungar
 - **Flera spelare**, var och en med egna djur
 
 ## Sparade spel

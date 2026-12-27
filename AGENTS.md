@@ -32,6 +32,8 @@ Lägen (`mode`, byts med `go()`): `cell` (alla evolutionsstadier), `build`, `pla
 | Unikt per stadium | `UNI` (egenskaper som bara verkar i sitt stadium, logik i `cellStep`, utseende i `marks`), `facts` (ett faktum per steg), `evoParts` (delen för tre fynd). Celldelning styrs av `soup.cells` och `ce.ready`, pulssimning av `ce.wait` och `ce.pulse` |
 | Djurets historia | `saga()`: valen sparas i djurets `saga` |
 | Från sump till land | `land()` översätter valen till riktiga delar |
+| Årstider | Bara Ängen (`wi===0`). `AR` (färger och texter), `season()`, `seasonStep()`, `vinWin()`. Tre sätt i `VIN`: `pals` (Värme 3), `flytt` (Flyga 3), `ide` (sex frukter på hösten). `season()` ändrar färgerna i `WS[0]` |
+| Släktträd | `tree()` |
 | Arv | `child()`, `grow()` (unge och vuxen) |
 | Spelare | `playAs()`, `pShow()`, `restartProfile()` |
 
@@ -51,7 +53,7 @@ Varje stadium ska kännas eget. Lägg till i rätt valtabell och ge gärna en ny
 ## Sparad data
 
 - `knasdjur-sp`: spelarna, `[{id, name, ok, r1}]`
-- `knasdjur` (spelare med id `1`) och `knasdjur-<id>`: `{list, cur, un, eggs, pals, snd, soup, quiz, read, evo, grenar}`. `evo` är nycklar ur `evoParts`, `grenar` är vilka grenar som provats
+- `knasdjur` (spelare med id `1`) och `knasdjur-<id>`: `{list, cur, un, eggs, pals, snd, soup, quiz, read, evo, grenar, vin}`. `evo` är nycklar ur `evoParts`, `grenar` är vilka grenar som provats, `vin` är vintersätt som klarats
 - `knasdjur-bak-<id>`: säkerhetskopia från "Börja om från början"
 - `knasdjur-auto-<id>` innehåller en tidigare fungerande sparning från `snapshot`. Spara huvudfilen först. Manuell omstart använder fortfarande sin egen nyckel.
 - `knasdjur-original-<id>` bevarar en oläsbar originalfil vid återställning. Den får inte ersättas av en annan skadad fil.
@@ -65,9 +67,9 @@ Varje stadium ska kännas eget. Lägg till i rätt valtabell och ge gärna en ny
 
 ## Knaskampen
 
-- `S.quiz` skapas vid behov för varje spelare. `known` innehåller frågornas id:n. Det första fältet på varje rad i `bank` är ett permanent numeriskt id, identiskt med indexet i tidigare versioner. Flytta hela rader med id och återanvänd aldrig ett id. Varje ämne har 15 id:n i följd. `questions` slår upp frågan via id. `S.quiz.round` sparar ämne, tre id:n, nästa fråga, DNA i rundan och belöningsmeddelanden. När `turn` är 3 återstår resultatet. Första alternativet i koden är rätt. `roundQ` blandar alternativen före visning.
+- `S.quiz` skapas vid behov för varje spelare. `known` innehåller frågornas id:n. Det första fältet på varje rad i `bank` är ett permanent numeriskt id, identiskt med indexet i tidigare versioner. Flytta hela rader med id och återanvänd aldrig ett id. Varje ämne har 15 id:n i följd, i ordningen `TOP`. Ämne `MIX` (9) är övning på `S.quiz.miss`, frågor som inte klarats på första försöket. `questions` slår upp frågan via id. `S.quiz.round` sparar ämne, tre id:n, nästa fråga, DNA i rundan och belöningsmeddelanden. När `turn` är 3 återstår resultatet. Första alternativet i koden är rätt. `roundQ` blandar alternativen före visning.
 - `dna` är kvarvarande poäng, `prizes` innehåller upplåsta delar, färger och mönster. `pet` är index i `exhibits` eller −1. `mutation` är valfritt index i `mutations`. Medaljer, antal fossil och återstående mysterieägg beräknas från svar och priser.
-- `miles` är mål vid 40, 60, 80 och 105 rätt. De räknas fram ur `known` och sparas inte. `owned(t)` avgör om en quiz- eller fynddel får användas.
+- `miles` är mål vid 40, 60, 80, 105 och 135 rätt. De räknas fram ur `known` och sparas inte. `owned(t)` avgör om en quiz- eller fynddel får användas.
 - Felsvar ska vara rimliga men säkert fel. Undvik svar som röjer sig på längden.
 - Behåll nycklarna i `labParts` och ordningen i `exhibits` och `mutations`. Quizdelar har flaggan `quiz` och ingår inte i världarnas `LOCK`. De får inte slumpas fram av `rnd` eller som överraskning i `child`.
 - Prova högtalaren på en enhet med svensk röst vid ändringar av uppläsning.
@@ -88,9 +90,10 @@ cd tests
 python3 stadier.py   # övergångarna mellan evolutionsstadierna
 python3 kopior.py    # export, import, återställning, återupptaget quiz, fullt stall och arv
 python3 fjarilar.py  # reskarta, arv, miljöbyte och variation med fast slumpfrö
-python3 quiz.py      # 105 frågor, ledtrådar, omspel, DNA, museum, profiler och verkstad
+python3 quiz.py      # 135 frågor, ledtrådar, omspel, DNA, museum, profiler och verkstad
 python3 egenskaper.py # unika egenskaper, celldelning, pulssimning, fynddelar och historia
 python3 grenar.py    # förgreningen, bläckfiskar och leddjur
+python3 arstider.py  # årstider, tre vintersätt, övning och släktträd
 python3 fynd.py      # uppdrag, hjälpare, val och sparade fynd
 python3 varldar.py   # alla ägg går att få med rätt del, och bara då; superkrafter
 python3 boet.py      # ägg, arv, uppväxt

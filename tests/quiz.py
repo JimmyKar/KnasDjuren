@@ -15,7 +15,7 @@ with sync_playwright() as p:
         assert g.locator('.answers button').count()==3
         g.screenshot(path=f'/tmp/q{width}.png')
         assert g.evaluate("""()=>{
-          if(bank.length!==105||new Set(bank.map(q=>q[0])).size!==105||LOCK.length!==15)return false;
+          if(bank.length!==135||new Set(bank.map(q=>q[0])).size!==135||LOCK.length!==15)return false;
           for(const q of bank)if(q.length!==5||new Set(q.slice(1,4)).size!==3)return false;
           window.solveRound=()=>{
             for(let j=0;j<3;j++){
@@ -32,7 +32,7 @@ with sync_playwright() as p:
           solveRound();return record().dna===6&&fossils()===1
         }""")
         g.evaluate("""()=>{
-            for(let i=0;i<7;i++)for(let j=0;j<5;j++){roundQ(i);solveRound()}
+            for(let i=0;i<9;i++)for(let j=0;j<5;j++){roundQ(i);solveRound()}
             roundQ(1);solveRound();changeQ();
             for(let j=0;j<3;j++){
               pageQ.querySelectorAll('.tiles button')[j].click();
@@ -41,7 +41,7 @@ with sync_playwright() as p:
             }
             museumQ()
         }""")
-        assert g.evaluate("record().dna===210&&record().known.length===105&&fossils()===9")
+        assert g.evaluate("record().dna===270&&record().known.length===135&&fossils()===9")
         g.screenshot(path=f'/tmp/mus{width}.png')
         g.evaluate("""()=>{
           for(let j=0;j<6;j++){museumQ();pageQ.querySelector(':scope > button').click()}
@@ -54,14 +54,14 @@ with sync_playwright() as p:
             pageQ.querySelectorAll('.tiles button')[i].click();
             const buy=pageQ.querySelector(':scope > button');buy.click();buy.click()
           }
-          return record().dna===65&&new Set(record().prizes).size===13&&S.un.length===0
+          return record().dna===125&&new Set(record().prizes).size===13&&S.un.length===0
         }""")
         g.tap('#leaveQ')
         g.tap('#lok')
         g.evaluate("""()=>{playAs('2');if(S.quiz)throw Error('profil');playAs('1')}""")
         g.reload()
         assert g.evaluate("""()=>{
-         playAs('1');if(record().dna!==65||record().pet!==8||record().mutation!==2)return false;
+         playAs('1');if(record().dna!==125||record().pet!==8||record().mutation!==2)return false;
          S.soup=null;go('build');cr.pat='aurora';
          for(const t in labParts){tab=D[t].k;items();add(t)}
          save();build();go('play');world();return true

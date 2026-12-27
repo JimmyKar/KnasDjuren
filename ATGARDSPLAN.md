@@ -40,19 +40,19 @@ Lyssna efter barnets egen förklaring. Ett barn som skiljer på en fjärils fär
 
 ## 3. Variera resan och belöningarna
 
-Klart i kod och automatiska tester ([egenskaper](tests/egenskaper.py), [quiz](tests/quiz.py)): celldelning, pulssimning, två unika egenskaper, en unik del och egna fakta per stadium, djurets historia, för- och nackdelar, rimliga felsvar i alla 105 frågor och mål vid 40, 60, 80 och 105. Resans längd och att stadierna delvis liknar varandra är godkänt av spelets ägare. Svensk uppläsning finns i hela spelet och ersätter behovet av bildfrågor tills vidare. Kvar i 3C är frivillig repetition. Hur ofta barn behöver hjälp med de nya aktiviteterna är inte observerat.
+Klart i kod och automatiska tester ([egenskaper](tests/egenskaper.py), [quiz](tests/quiz.py)): celldelning, pulssimning, två unika egenskaper, en unik del och egna fakta per stadium, djurets historia, för- och nackdelar, rimliga felsvar i alla 105 frågor och mål vid 40, 60, 80 och 105. Resans längd och att stadierna delvis liknar varandra är godkänt av spelets ägare. Svensk uppläsning finns i hela spelet och ersätter behovet av bildfrågor tills vidare. Frivillig repetition och två nya ämnen med 30 frågor finns ([årstider](tests/arstider.py), [quiz](tests/quiz.py)). Hur ofta barn behöver hjälp med de nya aktiviteterna är inte observerat.
 
 - [x] **3A. Prototypa två skilda aktiviteter.** Prova celldelning och samarbete i Cellflocken samt pulssimning i Manethavet. Mät hur ofta ett barn behöver hjälp. Utöka sedan till grävning, stim, fenstöd och fukt i övriga miljöer.
 - [x] **3B. Ge egenskaper avvägningar.** Testa exempelvis pansar mot fart och päls mot värme. Kontrollera att flera byggen kan nå målen utan att spelaren fastnar.
-- [ ] **3C. Förbättra quiz.** Börja med bildfrågor och gå vidare till förutsägelser. Ersätt uppenbart orimliga felsvar i svårare frågor. Testa frivillig repetition och svensk uppläsning.
+- [x] **3C. Förbättra quiz.** Börja med bildfrågor och gå vidare till förutsägelser. Ersätt uppenbart orimliga felsvar i svårare frågor. Testa frivillig repetition och svensk uppläsning.
 - [x] **3D. Balansera slutet.** Alla nuvarande köp kostar 145 av 210 DNA. Prova nya mål vid 40, 60, 80 och 105 klarade frågor. Behåll redan intjänade belöningar och undvik krav på perfekta svar.
 
 ## 4. Bygg vidare på utvärderade idéer
 
-4A är klar i kod och tester ([grenar](tests/grenar.py)): bläckfiskar och leddjur, två stadier var, med egna egenskaper, fakta, fynd och färdiga djur. Barnet kan börja direkt vid förgreningen. Äldre pågående resor fortsätter på fiskarnas gren, och en resa på Havsbottnen kommer till valet. Quizet har ännu inga egna ämnen för sidogrenarna.
+4A är klar i kod och tester ([grenar](tests/grenar.py)): bläckfiskar och leddjur, två stadier var, med egna egenskaper, fakta, fynd och färdiga djur. Barnet kan börja direkt vid förgreningen. Äldre pågående resor fortsätter på fiskarnas gren, och en resa på Havsbottnen kommer till valet. 4B är klar för Ängen ([årstider](tests/arstider.py)): fyra årstider, tre sätt att klara vintern och ett släktträd. Vilka val barnen gör samlas inte in. En vuxen kan se provade grenar, vintersätt och djurens historia i spelet. Kvar är att se hur barnen förstår och använder det, och att prova på en riktig iPad.
 
 - [x] **4A. Livets träd.** Bygg först två spelbara sidogrenar, exempelvis blötdjur och leddjur. Kontrollera att barnet kan återvända till en gren och att äldre sparningar hamnar rätt.
-- [ ] **4B. Ekosystem.** Prova en årstidsväxling innan fler miljöer byggs. Knyt den till egenskaper, föda och ett enkelt släktträd. Följ upp vilka val barnen faktiskt gör.
+- [x] **4B. Ekosystem.** Prova en årstidsväxling innan fler miljöer byggs. Knyt den till egenskaper, föda och ett enkelt släktträd. Följ upp vilka val barnen faktiskt gör.
 
 ## Kontroll före varje spelsläpp
 
