@@ -83,9 +83,21 @@ Frågorna är förenklade för barn. Här är några av de engelska uppslagsarti
 
 Varje spelares djur, val, fynd och quizbelöningar sparas lokalt i webbläsaren på enheten. Behåll webbplatsens data för att behålla djuren. En påbörjad resa fortsätter i samma steg efter uppdateringen. Starta ett nytt djur om du vill prova ett nytt steg som ligger tidigare i resan.
 
+### När du fortsätter spela
+
+- Varje djur har en egen tillväxtmätare. När en unge äter frukt sparas framsteget, även om du senare väljer ett annat djur eller byter spelare.
+- I Boet behövs två olika djur för att lägga ett ägg. Om du bara har ett djur kan du hitta en vän ute i världen.
+- Spelet börjar aldrig om automatiskt på grund av spelarens namn.
+
+### Om något går fel
+
+**Spara igen** betyder att ändringarna finns kvar i den öppna fliken. Låt fliken vara öppen, kontrollera ledigt utrymme med en vuxen och tryck på knappen. Om du stänger fliken innan sparningen lyckas kan du förlora de senaste ändringarna.
+
+**Kan inte läsas** betyder att spelet inte kunde öppna profilen. Sparningen lämnas kvar. Rensa inte webbplatsens data och ta inte bort spelaren. Det finns ännu ingen automatisk reparation av skadade sparningar.
+
 ## Fortsatt utveckling
 
-[Åtgärdsplanen](ATGARDSPLAN.md) visar vad som är klart och hur varje ändring ska testas. Första etappen gäller sparningar, Boet och ungarnas tillväxt. Sedan följer naturligt urval, större variation i spelet och fler grenar på livets träd.
+[Åtgärdsplanen](ATGARDSPLAN.md) visar vad som är klart och hur varje ändring ska testas. De första fem åtgärderna för sparningar, Boet och tillväxt är klara. Näst på tur står reservkopior, export och import. Sedan följer naturligt urval, större variation i spelet och fler grenar på livets träd.
 
 ## Teknik
 

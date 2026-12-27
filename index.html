@@ -95,8 +95,11 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 #pg{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-bottom:22px}#pg button{width:190px;height:200px;border-radius:28px;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;overflow:hidden;background:var(--paper)}#pg canvas{width:160px;height:120px}#pg small{font-size:15px}
 #pw2{background:var(--paper);border-radius:28px;padding:22px;max-width:560px;margin:0 auto}#pw2 button{font-size:20px;min-height:54px}#wg{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:18px}#wg canvas{width:130px;height:96px;background:#ffe08a;border-radius:18px}
 #pf{background:var(--paper);border-radius:28px;padding:22px;max-width:460px;margin:0 auto}#pn{width:100%;height:56px;border-radius:16px;border:3px solid var(--ink);background:#fff;padding:0 16px;font-size:24px;margin-bottom:14px;user-select:text;-webkit-user-select:text}
-.byt{background:var(--ink);color:#fff;font-size:20px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#saveBox{background:var(--paper);color:var(--ink);max-width:min(92vw,420px);border:0;border-radius:22px;text-align:center;padding:22px}
+#saveBox::backdrop{background:#12344acc}
+.byt{min-width:44px;background:var(--ink);color:#fff;font-size:20px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
+<dialog id="saveBox" aria-labelledby="saveMsg"><p id="saveMsg"></p><button class="go" id="saveTry"></button></dialog>
 <div class="dlg" id="dP" hidden><div role="dialog" aria-label="Välj spelare"><h1>Knasdjuren</h1>
 <div id="pv"><h2 id="pq">Vem ska spela?</h2><div id="pg"></div><button id="pe">Ändra spelare</button> <button id="fs" type="button" hidden>Helskärm</button></div>
 <div id="pw2" hidden><h2 id="wq"></h2><div id="wg"></div><button id="wy" class="go">Ja</button> <button id="wn">Nej, någon annans</button></div>
@@ -288,10 +291,68 @@ const START={id:'d1',name:'Muffo',a:'#22b8b0',b:'#ffc02e',pat:'dots',sp:copy(BOD
 const DEF=()=>({list:[copy(START)],cur:'d1',un:[],eggs:[],pals:[],snd:true});
 let S=DEF(),cr=S.list[0],me=null,players=[];
 const key=id=>id==='1'?'knasdjur':'knasdjur-'+id;
-const readP=id=>{try{const v=JSON.parse(localStorage.getItem(key(id)));if(v&&v.list&&v.list.length)return v}catch(e){}return null};
-try{const v=JSON.parse(localStorage.getItem('knasdjur-sp'));if(Array.isArray(v))players=v}catch(e){}
-const saveP=()=>{try{localStorage.setItem('knasdjur-sp',JSON.stringify(players))}catch(e){}};
-const save=()=>{S.cur=cr.id;showS();if(me)try{localStorage.setItem(key(me),JSON.stringify(S))}catch(e){}};
+// null = ingen sparning, undefined = läsfelet måste hanteras innan något skrivs.
+function validAnimal(k){
+ return k&&typeof k.id==='string'&&typeof k.name==='string'&&
+  typeof k.a==='string'&&typeof k.b==='string'&&Array.isArray(k.sp)&&k.sp.length===5&&
+  k.sp.every(n=>n&&[n.x,n.y,n.r].every(Number.isFinite)&&n.r>0)&&
+  Array.isArray(k.ps)&&k.ps.every(p=>p&&Object.hasOwn(D,p.t)&&Number.isInteger(p.i)&&p.i>=0&&p.i<5&&
+   [p.dx,p.dy,p.s,p.a].every(Number.isFinite))&&
+  (!k.ung||k.fam)&&(!k.fam||(Array.isArray(k.fam.i)&&Array.isArray(k.fam.n)))&&
+  (k.growth==null||(Number.isFinite(k.growth)&&k.growth>=0&&k.growth<=1))
+}
+function decodeGame(raw){
+ if(raw===null)return null;
+ try{
+  const v=JSON.parse(raw),q=v.soup,z=v.quiz;
+  if(!Array.isArray(v.list)||!v.list.length||!v.list.every(validAnimal))return;
+  if(['un','eggs','pals'].some(k=>k in v&&!Array.isArray(v[k])))return;
+  if(q&&(!SQ.includes(q.st??0)||!Number.isInteger(q.lv)||q.lv<0||q.lv>=NEZ[q.st??0].length||
+    !Number.isFinite(q.n)||!Number.isInteger(q.pk)||!q.ts||!Array.isArray(q.up)))return;
+  if(z&&(!Array.isArray(z.known)||!Array.isArray(z.prizes)||!Number.isFinite(z.dna)))return;
+  return v
+ }catch{return undefined}
+}
+function readP(id){try{return decodeGame(localStorage.getItem(key(id)))}catch{return undefined}}
+const saveBox=$('saveBox');
+function problem(message,label,action){
+ $('saveMsg').textContent=message;
+ $('saveTry').textContent=label;
+ $('saveTry').onclick=()=>{saveBox.close();action()};
+ if(!saveBox.open)saveBox.showModal()
+}
+saveBox.oncancel=e=>e.preventDefault();
+function unreadable(){
+ problem('Det går inte att läsa spelet. Vi har lämnat det kvar. Be en vuxen om hjälp.','Till spelarna',pShow)
+}
+function loadPlayers(){
+ try{
+  const raw=localStorage.getItem('knasdjur-sp'),v=raw===null?[]:JSON.parse(raw);
+  if(!Array.isArray(v)||!v.every(p=>p&&typeof p.id==='string'&&typeof p.name==='string'))throw Error();
+  players=v;return true
+ }catch{
+  problem('Det går inte att läsa spelarna. Be en vuxen om hjälp.','Försök igen',()=>start(null));return false
+ }
+}
+// Behåll senaste versionen i minnet om exempelvis enhetens lagring är full.
+const pending=new Map();
+function flush(){
+ try{
+  for(const [k,data] of pending){
+   localStorage.setItem(k,data);pending.delete(k)
+  }
+  return true
+ }catch{
+  problem('Spelet kunde inte sparas. Låt spelet vara öppet. Be en vuxen kolla ledigt utrymme.','Spara igen',flush);
+  return false
+ }
+}
+function writeGame(k,data){pending.set(k,JSON.stringify(data));return flush()}
+const saveP=()=>writeGame('knasdjur-sp',players);
+function save(){
+ S.cur=cr.id;showS();
+ return !me||writeGame(key(me),S)
+}
 // Rita djur
 function pos(c,p){const n=c.sp[p.i];return[n.x+p.dx*n.r,n.y+p.dy*n.r]}
 const outA=p=>D[p.t].out?Math.atan2(p.dy,p.dx)+Math.PI/2:0;
@@ -387,7 +448,7 @@ function enter(i){wi=i;showS();pwB();$('dW').hidden=true;const r=seed(77+i*991),
  W0.need.forEach((n,j)=>{const x=[1500,3000,4800][j];w.eg.push({id:i+'-'+j,x,y:n==='fly'?-110:n==='hopp'?gh(x)-335:gh(x)-26,n})});
  for(let j=0;j<3;j++){const k=rnd(r),x=850+j*1500;k.id='n';w.np.push({id:i+'-'+j,k,x,hx:x,dir:-1,j:0,ph:0})}
  for(let j=0;j<64;j++)w.de.push({x:r()*WD,s:.6+r()*.9,k:Math.floor(r()*3),b:r()});
- pl={x:180,y:W0.sea?400:gh(180),vx:0,vy:0,dir:1,gr:pl?pl.gr:0,baby:pl?pl.baby:false,ph:0,bub:0,boo:0,cd:0,eat:0,tr:[],msg:0};
+ pl={x:180,y:W0.sea?400:gh(180),vx:0,vy:0,dir:1,gr:cr.growth??0,baby:pl?pl.baby:false,ph:0,bub:0,boo:0,cd:0,eat:0,tr:[],msg:0};
  tgt=null;cam=[0,0];fx=[];fam();hud();say(W0.sea?'Peka dit du vill simma.':Q0(W0))}
 const Q0=W0=>W0.cold&&ST.varm<3?'Brr! Djuret fryser och går långsamt. Mer värme behövs!':'Håll fingret där djuret ska gå. Peka högt för att hoppa!';
 // Boet
@@ -407,11 +468,12 @@ function child(A,B){const P2=[A,B],got=[[],[]],c={id:'d'+Date.now()+Math.floor(M
  c.fam={n:[A.name,B.name],i:[A.id,B.id]};return{c,got,sur}}
 const och=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' och '+l[l.length-1];
 function boIn(){const fr=S.pals.map(p=>npcs(+p[0])[+p[2]]);const sy=players.filter(p=>p.id!==me).flatMap(p=>{const v=readP(p.id);return v&&!v.soup?v.list.filter(k=>k.id!=='d1').map(k=>({...k,id:'o'+p.id+'-'+k.id,ow:genS(p.name)+' djur'})):[]});bo={all:[...S.list,...sy,...fr],p:[cr,null],act:1,st:'idle',hit:0,sh:0,t:0};const kin=k=>k.fam&&k.fam.i.includes(cr.id);bo.p[1]=bo.all.find(k=>k!==cr&&!k.ung&&!kin(k))||bo.all.find(k=>k!==cr)||null;fx=[];boUI();if(!bo.p[1])say('Du behöver ett djur till. Hitta en vän i världen!');}
-function boUI(){const i=bo.st==='idle';$('boT').hidden=!i;$('boI').hidden=bo.st!=='baby';$('boR').hidden=bo.st!=='baby';$('boG').hidden=!bo.p[1];$('boG').textContent=i?'Lägg ett ägg!':bo.st==='egg'?'Knacka på ägget!':'Behåll ungen';
+function pairReady(){const [a,b]=bo.p;return !!(a&&b&&a.id!==b.id)}
+function boUI(){const i=bo.st==='idle';$('boT').hidden=!i;$('boI').hidden=bo.st!=='baby';$('boR').hidden=bo.st!=='baby';$('boG').hidden=!pairReady();$('boG').textContent=i?'Lägg ett ägg!':bo.st==='egg'?'Knacka på ägget!':'Behåll ungen';
  if(i){for(const j of[0,1]){$('sl'+j).textContent=bo.p[j]?bo.p[j].name:'Välj djur';$('sl'+j).setAttribute('aria-pressed',bo.act===j)}
-  const e=$('cand'),x=e.scrollLeft;e.textContent='';for(const k of bo.all){const b=document.createElement('button'),c=document.createElement('canvas'),m=document.createElement('small');m.textContent=k.ow?k.ow:k.id[0]==='v'?'Vän':k.ung?'Unge':'Ditt djur';b.append(c,k.name,m);b.setAttribute('aria-pressed',bo.p.includes(k));b.onclick=()=>{const o=1-bo.act;if(bo.p[o]===k)bo.p[o]=bo.p[bo.act];bo.p[bo.act]=k;bo.act=o;snd(450);boUI()};e.append(b);thumb(c,k,100,66)}e.scrollLeft=x}
+  const e=$('cand'),x=e.scrollLeft;e.textContent='';for(const k of bo.all){const b=document.createElement('button'),c=document.createElement('canvas'),m=document.createElement('small');m.textContent=k.ow?k.ow:k.id[0]==='v'?'Vän':k.ung?'Unge':'Ditt djur';b.append(c,k.name,m);b.setAttribute('aria-pressed',bo.p.includes(k));b.onclick=()=>{const o=1-bo.act;if(bo.p[o]===k){if(!bo.p[bo.act]){say('Välj ett annat djur också!');return}bo.p[o]=bo.p[bo.act]}bo.p[bo.act]=k;bo.act=o;snd(450);boUI()};e.append(b);thumb(c,k,100,66)}e.scrollLeft=x}
  resize()}
-function boEgg(){if(S.list.length>=30){say('Du har 30 djur. Ta bort ett först.');return}const q=child(...bo.p);grow(q.c,0);Object.assign(bo,q,{st:'egg',hit:0,sh:0,t:0});snd(300,600);boUI();$('toast').hidden=true}
+function boEgg(){if(!pairReady())return;if(S.list.length>=30){say('Du har 30 djur. Ta bort ett först.');return}const q=child(...bo.p);grow(q.c,0);Object.assign(bo,q,{st:'egg',hit:0,sh:0,t:0});snd(300,600);boUI();$('toast').hidden=true}
 function boHit(){if(bo.st!=='egg'||bo.t<.4)return;bo.hit++;bo.sh=.45;snd(200+bo.hit*90,320+bo.hit*120);boP(8,'#fff6d8');if(bo.hit>=5){bo.st='baby';bo.t=0;boP(30,'#ff6b8a',1);boP(22,'#ffce4a');snd(400,1500);$('toast').hidden=true;$('boN').textContent=bo.c.name;$('boP').textContent=[0,1].filter(i=>bo.got[i].length).map(i=>{const t=och(bo.got[i]);return t[0].toUpperCase()+t.slice(1)+' från '+bo.p[i].name+'.'}).join(' ')+(bo.sur?' Överraskning: '+bo.sur+'!':'');boUI()}}
 const boP=(n,c,h)=>puff(W/2,H*.76,c,n,h);
 $('boG').onclick=()=>{if(bo.st==='idle')boEgg();else if(bo.st==='egg')boHit();else{hist=[];pl=null;setCr(bo.c);go('build');say(cr.name+' är en unge. Ge den frukt så växer den upp!')}};
@@ -453,7 +515,7 @@ function step(dt){const Q=WS[wi],s=psc(),b=box(cr),hh=(b.g-b.t)*s,fly=has('fly')
  if(Math.abs(pl.vx)>20)pl.dir=Math.sign(pl.vx);pl.mv=clamp(Math.abs(pl.vx)/160,0,1);pl.ph+=dt*(4+Math.abs(pl.vx)/34);pl.eat=Math.max(0,pl.eat-dt);pl.msg=Math.max(0,pl.msg-dt);pl.air=!sea&&pl.y<f-6;
  pl.tr.push([pl.x,pl.y,pl.dir]);if(pl.tr.length>90)pl.tr.shift();
  const c=[pl.x,pl.y-hh/2],near=(x,y,r)=>Math.hypot((x-c[0])*.8,y-c[1])<r+hh*.5;
- for(const q of w.fr){if(q.t>0){q.t-=dt;continue}if(q.pull>0){q.pull-=dt;const u=clamp(1-q.pull/.45,0,1);q.x=q.x0+(c[0]-q.x0)*u;q.y=q.y0+(c[1]-q.y0)*u}if(near(q.x,q.y,20+ST.apt*7)){q.t=30;pl.eat=.35;puff(q.x,q.y,Q.fr,8);if(q.x0!=null){q.x=q.x0;q.y=q.y0;q.x0=null;q.pull=0}snd(500,900);if(pl.gr<1){pl.gr=Math.min(1,pl.gr+.04+ST.apt*.004);if(pl.gr>.999){pl.gr=1;if(cr.ung){grow(cr,1);hist=[];save();fam();say(cr.name+' har vuxit upp!')}else say('Fullvuxen! Besök boet om du vill ha en unge.');puff(pl.x,c[1],'#ff6b8a',24,1);snd(400,1300)}}hud()}}
+ for(const q of w.fr){if(q.t>0){q.t-=dt;continue}if(q.pull>0){q.pull-=dt;const u=clamp(1-q.pull/.45,0,1);q.x=q.x0+(c[0]-q.x0)*u;q.y=q.y0+(c[1]-q.y0)*u}if(near(q.x,q.y,20+ST.apt*7)){q.t=30;pl.eat=.35;puff(q.x,q.y,Q.fr,8);if(q.x0!=null){q.x=q.x0;q.y=q.y0;q.x0=null;q.pull=0}snd(500,900);if(pl.gr<1){pl.gr=Math.min(1,pl.gr+.04+ST.apt*.004);if(pl.gr>.999){pl.gr=1;if(cr.ung){grow(cr,1);hist=[];fam();say(cr.name+' har vuxit upp!')}else say('Fullvuxen! Besök boet om du vill ha en unge.');puff(pl.x,c[1],'#ff6b8a',24,1);snd(400,1300)}cr.growth=pl.gr;save()}hud()}}
  for(const q of w.eg){if(S.eggs.includes(q.id))continue;const n=q.n;
   if(near(q.x,q.y,n&&n!=='fly'&&n!=='hopp'?46:26)||q.melt){if(!n||n==='fly'||n==='hopp'||q.melt||can(n)){S.eggs.push(q.id);const t=LOCK.find(k=>!S.un.includes(k));if(t){S.un.push(t);gift(t)}puff(q.x,q.y,'#ffe14a',26);snd(400,1400);save();hud()}}
   q.ask=n&&!okPart(n)&&Math.abs(q.x-pl.x)<230;if(Math.abs(q.x-pl.x)<230&&!pl.msg&&(q.ask||n==='eld')){say(q.ask?HINT[n][1]:'Tryck på eldknappen!');pl.msg=9}}
@@ -785,7 +847,7 @@ const size=k=>()=>{if(!sel)return;push();if(sel.p)sel.p.s=clamp(sel.p.s*k,.45,2.
 $('big').onclick=size(1.18);$('small').onclick=size(1/1.18);$('rot').onclick=()=>{if(sel&&sel.p){push();sel.p.a+=Math.PI/8;save();snd(350)}};
 $('del').onclick=()=>{if(sel&&sel.p){push();const[x,y]=pos(cr,sel.p);poof.push({x,y,l:1});cr.ps=cr.ps.filter(q=>q!==sel.p);sel=null;tools();save();snd(160)}};
 $('cop').onclick=()=>{if(sel&&sel.p&&cr.ps.length<40){push();const q={...copy(sel.p)};q.dx=clamp(q.dx+(q.dx>.4?-.3:.3),-.95,.95);cr.ps.push(q);sel={p:q};tools();save();snd(480)}};
-$('undo').onclick=()=>{const h=hist.pop();if(h){setCr(JSON.parse(h));snd(240)}else say('Det finns inget att ångra.')};
+$('undo').onclick=()=>{const h=hist.pop();if(h){const prev=JSON.parse(h);prev.growth=cr.growth;setCr(prev);snd(240)}else say('Det finns inget att ångra.')};
 $('rnd').onclick=()=>{push();const c=rnd();c.id=cr.id;c.name=cr.name;setCr(c);items();snd(300,900)};
 $('name').oninput=e=>{cr.name=e.target.value||'Djuret';save()};$('name').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 function go(m,i=0){mode=m;sel=null;drag=null;tools();const b=m==='build';$('tray').hidden=$('topB').hidden=$('tools').hidden=$('stats').hidden=!b;$('pw').hidden=m!=='play';$('boB').hidden=$('boA').hidden=m!=='bo';if(m!=='bo')$('boT').hidden=$('boI').hidden=true;$('hud').hidden=m!=='play';$('cellB').hidden=m!=='cell';$('toast').hidden=true;resize();if(b)items();else if(m==='cell')soupIn();else if(m==='bo')boIn();else enter(i)}
@@ -797,36 +859,48 @@ $('mine').onclick=()=>{list();$('dList').hidden=false};
 $('nyt').onclick=()=>{if(S.list.length>=30){$('nyt').textContent='Fullt! Ta bort ett djur först';return}$('dList').hidden=true;S.soup=soupNew();save();go('cell')};
 function resize(){const r=$('stage').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);tools()}
 const ro=new ResizeObserver(resize);ro.observe($('stage'));
-let last=0;function loop(n){const dt=Math.min(.04,(n-last)/1000||0);last=n;time+=dt;const idle=!$('dP').hidden;if(toastT>0&&(toastT-=dt)<=0)$('toast').hidden=true;if(W&&H&&!idle&&!lab.open){if(mode==='play'){if($('newP').hidden&&$('dW').hidden)step(dt);world()}else if(mode==='bo')boD(dt);else if(mode==='cell'){if($('guide').hidden&&$('pick').hidden&&$('land').hidden)cellStep(dt);cellW()}else build()}if(Object.keys(cache).length>1500)for(const k in cache)delete cache[k];requestAnimationFrame(loop)}
+let last=0;function loop(n){const dt=Math.min(.04,(n-last)/1000||0);last=n;time+=dt;const idle=!$('dP').hidden;if(toastT>0&&(toastT-=dt)<=0)$('toast').hidden=true;if(W&&H&&!idle&&!lab.open&&!saveBox.open){if(mode==='play'){if($('newP').hidden&&$('dW').hidden)step(dt);world()}else if(mode==='bo')boD(dt);else if(mode==='cell'){if($('guide').hidden&&$('pick').hidden&&$('land').hidden)cellStep(dt);cellW()}else build()}if(Object.keys(cache).length>1500)for(const k in cache)delete cache[k];requestAnimationFrame(loop)}
 // Spelare
 let pEdit=false,pId=null;
 const genS=n=>/[sxz]$/i.test(n)?n:n+'s';
 function who(){const p=players.find(p=>p.id===me);document.querySelectorAll('.byt').forEach(b=>b.textContent=p?p.name:'Spelare')}
-function playAs(id){me=id;const v=readP(id);S=Object.assign(DEF(),v||{});if(!v)S.soup=soupNew();cr=S.list.find(c=>c.id===S.cur)||S.list[0];hist=[];pl=null;sel=null;drag=null;tgt=null;keys={};wi=0;$('name').value=cr.name;who();sl();tabs();save();for(const q of['dP','dList','newP','pick','land','dW'])$(q).hidden=true;bG=ground(cr);if(S.soup){go('cell');if(S.soup.lv>S.soup.pk)choose()}else go('build')}
+function playAs(id){const v=readP(id);if(v===undefined){unreadable();return}me=id;S=Object.assign(DEF(),v||{});if(!v)S.soup=soupNew();cr=S.list.find(c=>c.id===S.cur)||S.list[0];hist=[];pl=null;sel=null;drag=null;tgt=null;keys={};wi=0;$('name').value=cr.name;who();sl();tabs();save();for(const q of['dP','dList','newP','pick','land','dW'])$(q).hidden=true;bG=ground(cr);if(S.soup){go('cell');if(S.soup.lv>S.soup.pk)choose()}else go('build')}
 const bk=id=>'knasdjur-bak-'+id,hasB=id=>{try{return!!localStorage.getItem(bk(id))}catch(e){return false}};
-function wipe(id){try{const v=localStorage.getItem(key(id));if(v)localStorage.setItem(bk(id),v);localStorage.removeItem(key(id))}catch(e){}if(me===id)me=null}
-$('pz').onclick=()=>{const b=$('pz');if(b.textContent!=='Säkert?'){b.textContent='Säkert?';setTimeout(()=>b.textContent='Börja om från början',4000);return}wipe(pId);const id=pId;pEdit=false;playAs(id)};
-$('pb').onclick=()=>{try{const a=localStorage.getItem(key(pId)),b=localStorage.getItem(bk(pId));localStorage.setItem(key(pId),b);if(a)localStorage.setItem(bk(pId),a)}catch(e){}const id=pId;pEdit=false;playAs(id)};
-// Engångsnollställning som en spelare har bett om. Gamla djur sparas som säkerhetskopia.
-const nh=n=>{let h=7;for(const c of n.trim().toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return h},due=p=>nh(p.name)===309725127&&!p.r1;
-function resetDue(){let n=0;for(const p of players)if(due(p)&&p.id!=='1'){wipe(p.id);p.r1=1;n++}if(n)saveP()}
-let ask2=false;
-function pAsk2(p){own=p;ask2=true;$('pv').hidden=$('pf').hidden=true;$('pw2').hidden=false;$('wq').textContent='Ska '+p.name+' börja om från början?';$('wn').textContent='Nej, behåll djuren';pics()}
+function restartProfile(id,restore){
+ try{
+  const old=localStorage.getItem(key(id)),backup=localStorage.getItem(bk(id));
+  if(decodeGame(old)===undefined||restore&&!decodeGame(backup))return unreadable();
+  // Skriv den andra kopian först. Behåll originalet om utrymmet tar slut.
+  if(old!==null)localStorage.setItem(bk(id),old);
+  try{
+   if(restore)localStorage.setItem(key(id),backup);
+   else localStorage.removeItem(key(id))
+  }catch(error){
+   if(backup!==null)localStorage.setItem(bk(id),backup);
+   throw error
+  }
+ }catch{
+  problem('Det gick inte att byta sparning. Be en vuxen om hjälp.','Försök igen',()=>restartProfile(id,restore));return
+ }
+ pEdit=false;playAs(id)
+}
+$('pz').onclick=()=>{const b=$('pz');if(b.textContent!=='Säkert?'){b.textContent='Säkert?';setTimeout(()=>b.textContent='Börja om från början',4000);return}restartProfile(pId,false)};
+$('pb').onclick=()=>restartProfile(pId,true);
 function pics(){const e=$('wg');e.textContent='';for(const k of readP('1').list.slice(-4)){const c=document.createElement('canvas');e.append(c);thumb(c,k,130,96)}}
 let own=null;
-function pAsk(p){own=p;$('pv').hidden=$('pf').hidden=true;$('pw2').hidden=false;$('wq').textContent='Är de här djuren '+genS(p.name)+'?';ask2=false;$('wn').textContent='Nej, någon annans';pics()}
-$('wy').onclick=()=>{if(ask2){own.r1=1;saveP();wipe('1');playAs('1');return}own.id='1';own.ok=1;if(!players.includes(own))players.push(own);saveP();if(due(own))pAsk2(own);else playAs('1')};
-$('wn').onclick=()=>{if(ask2){own.r1=1;saveP();playAs('1');return}$('pw2').hidden=true;pForm('?','Vem har byggt dem?')};
+function pAsk(p){own=p;$('pv').hidden=$('pf').hidden=true;$('pw2').hidden=false;$('wq').textContent='Är de här djuren '+genS(p.name)+'?';$('wn').textContent='Nej, någon annans';pics()}
+$('wy').onclick=()=>{own.id='1';own.ok=1;if(!players.includes(own))players.push(own);saveP();playAs('1')};
+$('wn').onclick=()=>{$('pw2').hidden=true;pForm('?','Vem har byggt dem?')};
 function pForm(id,t){pId=id;$('pw2').hidden=true;$('pv').hidden=true;$('pf').hidden=false;$('pt').textContent=t;$('pn').value=(players.find(p=>p.id===id)||{}).name||'';$('pd').hidden=$('pz').hidden=!pEdit;$('pz').textContent='Börja om från början';$('pb').hidden=!pEdit||!hasB(id);$('pd').textContent='Ta bort';$('pc').hidden=!players.length||id==='?'}
-function pShow(){tgt=null;keys={};$('dP').hidden=false;$('pw2').hidden=true;const p1=players.find(p=>p.id==='1');if(p1&&!p1.ok&&readP('1')){pEdit=false;pAsk(p1);return}if(p1&&due(p1)&&readP('1')){pAsk2(p1);return}if(!players.length){pEdit=false;pForm(null,'Vad heter du?');return}
+function pShow(){tgt=null;keys={};$('dP').hidden=false;$('pw2').hidden=true;const p1=players.find(p=>p.id==='1');if(p1&&!p1.ok&&readP('1')){pEdit=false;pAsk(p1);return}if(!players.length){pEdit=false;pForm(null,'Vad heter du?');return}
  $('pv').hidden=false;$('pf').hidden=true;$('pq').textContent=pEdit?'Vem vill du ändra?':'Vem ska spela?';$('pe').textContent=pEdit?'Klar':'Ändra spelare';const e=$('pg');e.textContent='';
- for(const p of players){const v=readP(p.id),b=document.createElement('button'),c=document.createElement('canvas'),m=document.createElement('small'),k=v&&(v.list.find(x=>x.id===v.cur)||v.list[0]);b.append(c,p.name,m);const n=v?v.list.length:0;m.textContent=v&&v.soup?INF[v.soup.st||0][2]:n+' djur';e.append(b);if(k&&!v.soup)thumb(c,k,160,120);else{const g2=fit(c,160,120),so=v&&v.soup||soupNew();g2.translate(80,64);const co=Object.entries(so.ts).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);DR(so.st)(g2,36,co[0]||'#a5dccb',co[1]||'#ffc02e',so.up,1,0,{t:1,blink:false})}b.onclick=()=>pEdit?pForm(p.id,'Byt namn'):playAs(p.id)}
+ for(const p of players){const v=readP(p.id),b=document.createElement('button'),c=document.createElement('canvas'),m=document.createElement('small'),k=v&&(v.list.find(x=>x.id===v.cur)||v.list[0]);b.append(c,p.name,m);const n=v?v.list.length:0;m.textContent=v===undefined?'Kan inte läsas':v&&v.soup?INF[v.soup.st||0][2]:n+' djur';e.append(b);if(k&&!v.soup)thumb(c,k,160,120);else{const g2=fit(c,160,120),so=v&&v.soup||soupNew();g2.translate(80,64);const co=Object.entries(so.ts).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);DR(so.st)(g2,36,co[0]||'#a5dccb',co[1]||'#ffc02e',so.up,1,0,{t:1,blink:false})}b.onclick=()=>pEdit?pForm(p.id,'Byt namn'):playAs(p.id)}
  if(!pEdit&&players.length<6){const b=document.createElement('button'),c=document.createElement('canvas');b.append(c,'Ny spelare');b.style.background='#ffffff73';const g2=fit(c,160,120);L(g2,'M80 30V94M48 62H112',INK,14);b.onclick=()=>pForm(null,'Vad heter du?');e.append(b)}}
 $('pf').onsubmit=e=>{e.preventDefault();const n=$('pn').value.trim();if(!n){$('pn').focus();return}$('pn').blur();if(pId==='?'){let nid=String(Date.now());const o=players.find(q=>q!==own&&q.name.toLowerCase()===n.toLowerCase());if(o){nid=o.id;o.id='1';o.ok=1}else players.unshift({id:'1',name:n,ok:1});own.id=nid;own.r1=1;delete own.ok;if(!players.includes(own))players.push(own);saveP();playAs(nid);return}
  const p=players.find(p=>p.id===pId);if(p){p.name=n;saveP();pEdit=false;who();pShow();return}if(readP('1')&&!players.some(p=>p.id==='1')){pAsk({id:null,name:n});return}const id=String(Date.now());players.push({id,name:n,r1:1});saveP();playAs(id)};
 $('pc').onclick=()=>{$('pn').blur();pShow()};$('pe').onclick=()=>{pEdit=!pEdit;pShow()};
 $('pd').onclick=()=>{const b=$('pd');if(b.textContent==='Ta bort'){b.textContent='Alla djur försvinner. Säkert?';setTimeout(()=>b.textContent='Ta bort',4000);return}players=players.filter(p=>p.id!==pId);try{localStorage.removeItem(bk(pId))}catch(e){}if(me===pId)me=null;try{localStorage.removeItem(key(pId))}catch(e){}saveP();pEdit=false;pShow()};
-document.querySelectorAll('.byt').forEach(b=>b.onclick=()=>{save();pEdit=false;pShow()});
+document.querySelectorAll('.byt').forEach(b=>b.onclick=()=>{if(!save())return;pEdit=false;pShow()});
 // Helskärm när spelet körs i webbläsaren. Från hemskärmsikonen behövs den inte.
 const DE=document.documentElement,fsOn=DE.requestFullscreen||DE.webkitRequestFullscreen;
 $('fs').hidden=!!navigator.standalone||matchMedia('(display-mode:standalone)').matches||!fsOn;$('fs').onclick=()=>{try{const p=document.fullscreenElement||document.webkitFullscreenElement?(document.exitFullscreen||document.webkitExitFullscreen).call(document):fsOn.call(DE);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
@@ -1195,7 +1269,7 @@ function storeQ(){
 $('challenge').onclick=()=>roundQ(lastStage);
 $('learn').onclick=$('labOpen').onclick=hubQ;
 
-function start(d){resetDue();resize();showS();sl();tabs();items();bG=ground(cr);if(d&&d.me&&players.some(p=>p.id===d.me)){playAs(d.me);if(d.mode==='play'&&!S.soup){go('play',d.wi);pl.gr=d.gr||0;hud()}}else pShow();requestAnimationFrame(loop)}
+function start(d){if(!loadPlayers())return;resize();showS();sl();tabs();items();bG=ground(cr);if(d&&d.me&&players.some(p=>p.id===d.me)){playAs(d.me);if(d.mode==='play'&&!S.soup){go('play',d.wi);pl.gr=cr.growth??d.gr??0;hud()}}else pShow();requestAnimationFrame(loop)}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({me,mode,wi,gr:pl?pl.gr:0,baby:pl?pl.baby:false}));
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
 }

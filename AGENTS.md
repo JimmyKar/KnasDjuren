@@ -30,7 +30,7 @@ Lägen (`mode`, byts med `go()`): `cell` (alla evolutionsstadier), `build`, `pla
 | Fynd | `trails`, `placeFind`, `findStep`, `drawFind` och `mates` |
 | Från sump till land | `land()` översätter valen till riktiga delar |
 | Arv | `child()`, `grow()` (unge och vuxen) |
-| Spelare | `playAs()`, `pShow()`, `wipe()` |
+| Spelare | `playAs()`, `pShow()`, `restartProfile()` |
 
 ### Lägga till en del
 
@@ -44,12 +44,14 @@ Lägg till i `WS` och rita miljön i `deco()`. Uppdatera summorna `/15` i `hud()
 ## Sparad data
 
 - `knasdjur-sp`: spelarna, `[{id, name, ok, r1}]`
-- `knasdjur` (spelare med id `1`) och `knasdjur-<id>`: `{list, cur, un, eggs, pals, snd, soup}`
+- `knasdjur` (spelare med id `1`) och `knasdjur-<id>`: `{list, cur, un, eggs, pals, snd, soup, quiz}`
 - `knasdjur-bak-<id>`: säkerhetskopia från "Börja om från början"
-- Ett djur: `{id, name, a, b, pat, sp: fem noder {x,y,r}, ps: delar {t,i,dx,dy,s,a,c}, fam, ung}`
+- Ett djur: `{id, name, a, b, pat, sp: fem noder {x,y,r}, ps: delar {t,i,dx,dy,s,a,c}, fam, ung, growth}`
 - `soup`: pågående evolution, `{st, lv, n, pk, ts, up, finds}`. Saknat `finds` betyder noll fynd i aktuellt steg.
 
-`resetDue()` är en engångsnollställning för en spelare, styrd av flaggan `r1`. Den gör inget mer när den körts en gång.
+`growth` lagras på djuret från 0 till 1. Saknat värde ger 0. Gamla `r1` kan finnas kvar men används inte för att nollställa någon profil.
+
+`readP` ger `null` om nyckeln saknas, `undefined` vid läsfel och annars speldata. Håll isär dessa fall. Vid ändringar av djur eller sparformat, uppdatera `validAnimal` och `decodeGame` och prova äldre sparningar. `pending` håller ändringar i minnet tills `flush` lyckas. Endast frivillig omstart via `restartProfile` får starta om ett befintligt spel.
 
 ## Knaskampen
 
@@ -68,6 +70,7 @@ python3 quiz.py      # 105 frågor, ledtrådar, omspel, DNA, museum, profiler oc
 python3 fynd.py      # uppdrag, hjälpare, val och sparade fynd
 python3 varldar.py   # alla ägg går att få med rätt del, och bara då; superkrafter
 python3 boet.py      # ägg, arv, uppväxt
+python3 sparskydd.py # trasiga sparningar, skrivfel, Boet och tillväxt per djur
 python3 spelare.py   # flera spelare, börja om, hämta tillbaka
 python3 speltid.py   # hur lång tid stadierna tar (snabb spelare och barn)
 ```

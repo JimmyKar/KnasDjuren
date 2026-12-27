@@ -6,13 +6,15 @@ Bocka av en rad först när kontrollen på samma rad är genomförd. Ta en etapp
 
 ## 1. Skydda barnens framsteg
 
-Första leveransen omfattar de fem första punkterna. Börja med dataförlust eftersom djuren bara finns på enheten.
+Första leveransen omfattar 1A–1E. De fem punkterna har kontrollerats med [sparskyddstestet](tests/sparskydd.py) och [spelartestet](tests/spelare.py) i Chromium. Vid provuppgradering från 13b76ea behöll testprofilen sina djur, fynd, quizresultat och sin manuella säkerhetskopia. Fysisk iPad, Safari och hemskärmsläge återstår.
 
-- [ ] **1A. Skydda sparningar.** Skilj en ny profil från en oläsbar sparning. Prova trasig JSON och ofullständiga djur. Originalet ska ligga kvar oförändrat och spelaren ska få ett begripligt meddelande.
-- [ ] **1B. Visa lagringsfel.** Simulera fullt lagringsutrymme. Visa en varning och låt spelaren försöka spara igen utan att ladda om.
-- [ ] **1C. Avveckla namnberoende nollställning.** Behåll befintliga säkerhetskopior. Kontrollera att start och spelarbyte aldrig raderar djur och att frivillig omstart och återställning fungerar.
-- [ ] **1D. Reparera Boet.** Kontrollera båda föräldraplatserna. Ett ensamt djur ska aldrig kunna lägga ett ägg. Två olika djur ska fortsatt få en unge.
-- [ ] **1E. Spara tillväxt per djur.** Mata en unge, byt djur och profil, ladda om och låt ungen växa färdigt. Vuxenstorlek får bara tillämpas en gång.
+Nästa steg är 1F. Det nya lässkyddet lämnar en skadad sparning orörd. För att återställa den utan att förlora originalet behövs en separat kopia och möjlighet att exportera filen.
+
+- [x] **1A. Skydda sparningar.** Skilj en ny profil från en oläsbar sparning. Prova trasig JSON och ofullständiga djur. Originalet ska ligga kvar oförändrat och spelaren ska få ett begripligt meddelande.
+- [x] **1B. Visa lagringsfel.** Simulera fullt lagringsutrymme. Visa en varning och låt spelaren försöka spara igen utan att ladda om.
+- [x] **1C. Avveckla namnberoende nollställning.** Behåll befintliga säkerhetskopior. Kontrollera att start och spelarbyte aldrig raderar djur och att frivillig omstart och återställning fungerar.
+- [x] **1D. Reparera Boet.** Kontrollera båda föräldraplatserna. Ett ensamt djur ska aldrig kunna lägga ett ägg. Två olika djur ska fortsatt få en unge.
+- [x] **1E. Spara tillväxt per djur.** Mata en unge, byt djur och profil, ladda om och låt ungen växa färdigt. Vuxenstorlek får bara tillämpas en gång.
 - [ ] **1F. Utöka återställning.** Separera automatisk reservkopia från manuell omstart. Prova export och import i en tom profil och avvisa trasiga filer. Visa vad som återställs före bekräftelse.
 - [ ] **1G. Gränsfall.** Testa fullt stall med 30 djur, 40 delar per djur och arv mellan profiler. Ingen tyst radering. Besluta hur låsta delar och unga föräldrar ska hanteras innan spelreglerna ändras.
 - [ ] **1H. Återuppta quiz.** Ge frågorna stabila id:n som kan läsa dagens sparade index. Stäng efter fråga två, flytta en fråga i testbanken och fortsätt utan att få dubbla DNA-poäng. Kontrollera även alla tryckytor mot 44 × 44 px.
