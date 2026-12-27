@@ -106,16 +106,25 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 #vaultBody .summary{padding:14px;background:#bceedd;border-radius:15px}
 #vaultBody button:not(.go),#files,#firstImport,#newImport{background:#ffdc73}
 #vaultBody input{padding:10px;border:2px solid var(--ink);border-radius:14px;min-height:46px}
+#vaultBody ol{margin:0;padding:0;list-style:none;display:grid;gap:10px;text-align:left}#vaultBody li{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;background:#bceedd;border-radius:15px;padding:10px 14px}#vaultBody li svg,#vaultBody li img{width:48px;height:48px;border-radius:11px}#vaultBody textarea{width:100%;min-height:80px;border:2px solid var(--ink);border-radius:14px;padding:10px;font:16px/1.3 system-ui;color:var(--ink);background:#fff;user-select:text;-webkit-user-select:text}
+.fetchAll{margin-top:12px;background:var(--coral)}
 #vaultClose,#firstImport,#newImport,#files{margin-top:12px}
 #copyNote{background:var(--paper);padding:8px;border-radius:12px}
 </style>
+<style>
+#talkB{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:var(--tb,16px);z-index:7;display:flex;gap:8px;align-items:center;pointer-events:none}
+#talkB button{pointer-events:auto}#talk{width:64px;height:64px;border-radius:50%;padding:12px;background:var(--sun);border:4px solid var(--paper)}#talk svg{display:block;width:100%;height:100%}
+#talk.on{background:var(--coral)}#talkA{font-size:18px;min-height:52px}
+.reading{outline:6px solid var(--coral)!important;outline-offset:3px;border-radius:14px}
+</style>
+<div id="talkB" hidden><button id="talk" aria-label="Läs högt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#12344a"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13" fill="none" stroke="#12344a" stroke-width="2.200" stroke-linecap="round"/></svg></button><button id="talkA" hidden></button></div>
 <input id="filePick" type="file" accept=".json,application/json" hidden>
 <dialog id="vault" aria-labelledby="vaultTitle"><h2 id="vaultTitle"></h2><div id="vaultBody"></div><button id="vaultClose">Avbryt</button></dialog>
 <dialog id="saveBox" aria-labelledby="saveMsg"><p id="saveMsg"></p><button class="go" id="saveTry"></button></dialog>
 <div class="dlg" id="dP" hidden><div role="dialog" aria-label="Välj spelare"><h1>Knasdjuren</h1>
-<p id="copyNote" hidden>Ingen ny reservkopia kunde sparas. Kontrollera ledigt utrymme.</p><div id="pv"><h2 id="pq">Vem ska spela?</h2><div id="pg"></div><button id="pe">Ändra spelare</button> <button id="fs" type="button" hidden>Helskärm</button> <button id="newImport">Importera ny spelare</button></div>
+<p id="copyNote" hidden>Ingen ny reservkopia kunde sparas. Kontrollera ledigt utrymme.</p><div id="pv"><h2 id="pq">Vem ska spela?</h2><div id="pg"></div><button id="pe">Ändra spelare</button> <button id="fs" type="button" hidden>Helskärm</button> <button id="appGo" class="go" hidden>Ta bort adressfältet</button> <button class="fetchAll" hidden>Hämta mina djur</button> <button id="newImport">Importera ny spelare</button></div>
 <div id="pw2" hidden><h2 id="wq"></h2><div id="wg"></div><button id="wy" class="go">Ja</button> <button id="wn">Nej, någon annans</button></div>
-<form id="pf" hidden><h2 id="pt"></h2><input id="pn" aria-label="Spelarens namn" maxlength="12" autocomplete="off" placeholder="Namn"><button id="po" class="go">Klar</button> <button id="pc" type="button">Avbryt</button> <button id="pd" type="button">Ta bort</button><p style="margin:16px 0 0"><button id="pz" type="button">Börja om från början</button> <button id="pb" type="button">Hämta tillbaka</button> <button type="button" id="files">Sparfiler</button></p><button id="firstImport" type="button" hidden>Importera ny spelare</button></form></div></div>
+<form id="pf" hidden><h2 id="pt"></h2><input id="pn" aria-label="Spelarens namn" maxlength="12" autocomplete="off" placeholder="Namn"><button id="po" class="go">Klar</button> <button id="pc" type="button">Avbryt</button> <button id="pd" type="button">Ta bort</button><p style="margin:16px 0 0"><button id="pz" type="button">Börja om från början</button> <button id="pb" type="button">Hämta tillbaka</button> <button type="button" id="files">Sparfiler</button></p><button class="fetchAll" type="button" hidden>Hämta mina djur</button> <button id="firstImport" type="button" hidden>Importera ny spelare</button></form></div></div>
 <div class="dlg" id="dList" hidden><div role="dialog" aria-label="Mina djur"><h2>Mina djur</h2><div id="list"></div><button id="nyt" class="go">Nytt djur från ursörjan</button> <button id="stang">Stäng</button></div></div>
 <div class="dlg" id="dW" hidden><div role="dialog" aria-label="Världar"><h2>Vart vill du resa?</h2><div id="ww"></div><button id="wx">Stäng</button></div></div>
 <div class="dlg" id="newP" hidden><div role="dialog" aria-label="Ny del"><h2 id="nt"></h2><canvas id="nc"></canvas><p>Den finns nu när du bygger.</p><button id="nok" class="go">Toppen!</button></div></div>
@@ -430,7 +439,7 @@ function items(){const el=$('items');el.textContent='';
  if(tab==='f'){const W2=sel&&sel.p?['del']:['a','b'],tx=t=>{const s=document.createElement('span');s.textContent=t;s.style='color:#fff;align-self:center;flex:none;padding:0 8px';el.append(s)};tx(W2[0]==='del'?D[sel.p.t].n+':':'Kropp:');for(const w of W2){for(const h of COL.concat(S.quiz?.prizes.filter(k=>k.startsWith('#'))||[])){const b=B('',()=>{push();if(w==='del'){if(sel&&sel.p)sel.p.c=h}else cr[w]=h;save();snd(500)},'c');b.style.background=h;b.setAttribute('aria-label',(w==='del'?'Delens färg ':w==='a'?'Kroppsfärg ':'Mönsterfärg ')+(COL.indexOf(h)+1))}if(w==='a')tx('Mönster:')}if(W2.length>1)tx('Tryck på en del av djuret för att färga just den.')}
  if(tab==='p')PAT.concat(S.quiz?.prizes.includes('aurora')?[['aurora','Norrsken']]:[]).forEach(([k,n])=>{const b=B(n,()=>{push();cr.pat=k;save();snd(500)});cvs(b,c=>thumb(c,{...cr,pat:k,ps:[]},76,64));b.append(n)})}
 function tabs(){$('tabs').innerHTML=TABS.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===tab}">${n}</button>`).join('')}
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.k;if(tab!=='f'||!sel||!sel.p)sel=null;tabs();items();$('items').scrollLeft=0;tools()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.k;if(S.read)speakAll([[null,b.textContent]]);if(tab!=='f'||!sel||!sel.p)sel=null;tabs();items();$('items').scrollLeft=0;tools()};
 const HOME={o:[4,.1,-.35],m:[4,.3,.4],b:[2,0,.6],v:[2,-.3,-.85],e:[4,-.2,-.95],r:[2,0,-.95]};
 function add(t){if(cr.ps.length>=40){say('Nu är djuret fullt av delar!');return null}push();let[i,x,y]=HOME[D[t].k];if(D[t].back){i=0;x=-.9;y=-.3}if(t==='mane'){i=4;x=0;y=-.4}if(t==='mantel'){i=3;x=-.1;y=-.75}if(t==='scarf'){i=4;x=-.6;y=.4}if(t==='glas'){i=4;x=.2;y=-.3}const n=cr.ps.filter(p=>D[p.t].k===D[t].k).length;if(D[t].leg)i=[1,3,2,0][n%4];else x+=(n%4)*.22-.1;const p=part(t,i,x,y);cr.ps.push(p);sel={p};tools();save();say(D[t].n+': '+desc(t));return p}
 function grab(b,t){let st=null,mvd=false;
@@ -469,6 +478,40 @@ function enter(i){wi=i;showS();pwB();$('dW').hidden=true;const r=seed(77+i*991),
  pl={x:180,y:W0.sea?400:gh(180),vx:0,vy:0,dir:1,gr:cr.growth??0,baby:pl?pl.baby:false,ph:0,bub:0,boo:0,cd:0,eat:0,tr:[],msg:0};
  tgt=null;cam=[0,0];fx=[];fam();hud();say(W0.sea?'Peka dit du vill simma.':Q0(W0))}
 const Q0=W0=>W0.cold&&ST.varm<3?'Brr! Djuret fryser och går långsamt. Mer värme behövs!':'Håll fingret där djuret ska gå. Peka högt för att hoppa!';
+// Uppläsning. S.read = spelet läser allt av sig självt för den spelaren.
+let lastSay='',talkRun=0,talkT=0;
+const canTalk=!!window.speechSynthesis;
+const clean=t=>t.replace(/\p{Extended_Pictographic}|\uFE0F|[☀✿◎✧➤❋♧✓•]/gu,'').replace(/(\d+)\s*\/\s*(\d+)/g,'$1 av $2').replace(/\+\s*(\d)/g,'plus $1').replace(/\s*·\s*/g,'. ').replace(/\s*\n+\s*/g,'. ').replace(/([.!?:])\s*\./g,'$1').replace(/\s+/g,' ').trim();
+const topDlg=()=>[...document.querySelectorAll('.dlg')].filter(d=>!d.hidden).sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0)).pop();
+function hush(){talkRun++;document.querySelectorAll('.reading').forEach(e=>e.classList.remove('reading'));$('talk').classList.remove('on');if(canTalk)speechSynthesis.cancel()}
+// Läser en bit i taget och ramar in det som läses, så att barnet ser vilket kort det gäller.
+function speakAll(list){
+ if(!canTalk)return;hush();const run=talkRun,parts=list.map(([e,t])=>[e,clean(t)]).filter(x=>x[1]);if(!parts.length)return;
+ const sv=speechSynthesis.getVoices().find(v=>/^sv/i.test(v.lang));$('talk').classList.add('on');
+ parts.forEach(([e,t],i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='sv-SE';u.rate=.9;if(sv)u.voice=sv;
+  u.onstart=()=>{if(run===talkRun&&e)e.classList.add('reading')};
+  u.onend=u.onerror=()=>{if(e)e.classList.remove('reading');if(run===talkRun&&i===parts.length-1)$('talk').classList.remove('on')};
+  speechSynthesis.speak(u)})
+}
+function whatNow(){
+ const d=topDlg();
+ if(d)return[...d.querySelectorAll('h1,h2,p,li,button')].filter(e=>e.offsetParent&&!e.closest('li button')).slice(0,16).map(e=>[e,e.innerText||e.textContent]);
+ if(mode==='build')return[[null,'Det här är '+cr.name+'. '+Object.entries(ST).filter(x=>x[1]>0).map(([k,v])=>SX[k][0]+' '+v).join(', ')+'.'],[null,'Välj en flik och tryck på en del.']];
+ if(mode==='bo')return bo.st==='baby'?[[$('boI'),$('boN').textContent+'. '+$('boP').textContent],[$('boG'),$('boG').textContent],[$('boR'),$('boR').textContent]]:[[null,bo.st==='egg'?'Knacka på ägget!':'Välj två olika djur. Tryck sedan på: Lägg ett ägg!']];
+ if(mode==='cell')return[[null,$('ct').textContent+'. '+lastSay],[$('trail'),'Uppdrag. '+$('trail').textContent]];
+ return[[null,WS[wi].n+'. '+lastSay],[$('eggs'),$('eggs').textContent],[$('pals'),$('pals').textContent]]
+}
+function talkUI(){$('talkA').textContent='Läs allt: '+(S.read?'På':'Av');$('talkA').setAttribute('aria-pressed',!!S.read)}
+$('talkB').hidden=!canTalk;
+$('talk').onclick=()=>{const was=$('talk').classList.contains('on');talkUI();$('talkA').hidden=!me;clearTimeout(talkT);talkT=setTimeout(()=>$('talkA').hidden=true,8000);if(was)hush();else speakAll(whatNow())};
+$('talkA').onclick=()=>{S.read=!S.read;save();talkUI();if(S.read)speakAll([[null,'Nu läser jag allt för dig!']]);else hush()};
+// Nya rutor läses upp när de öppnas. Quizet har en egen uppläsning som startas på samma sätt.
+let dlgWas=null,dlgT=0;
+const dlgO=new MutationObserver(()=>{const d=topDlg()||null;if(d===dlgWas)return;const closed=!d;dlgWas=d;clearTimeout(dlgT);if(closed){if(S.read&&$('talk').classList.contains('on'))hush();return}if(S.read)dlgT=setTimeout(()=>{if(topDlg()===d)speakAll(whatNow())},120)});
+document.querySelectorAll('.dlg').forEach(d=>dlgO.observe(d,{attributes:true,attributeFilter:['hidden']}));
+let labT=0;const labO=new MutationObserver(()=>{clearTimeout(labT);if(S.read)labT=setTimeout(()=>{if($('lab').open){hush();readQ()}},250)});labO.observe($('pageQ'),{childList:true});
+$('lab').addEventListener('close',()=>clearTimeout(labT));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
 // Boet
 let fa=[],bo=null;
 const YR=[.8,.8,.82,.86,1.02];
@@ -512,7 +555,7 @@ function boD(dt){bo.t+=dt;bo.sh=Math.max(0,bo.sh-dt);for(const p of fx){p.x+=p.v
  c.save();c.beginPath();c.ellipse(nx,ny+nw*.1,nw*1.14,nw*.36,0,0,Math.PI);c.fillStyle='#b98042';c.fill();c.restore();st(15,nw*.12,['#d9a75c','#a36c34','#f0c878']);st(12,nw*.28,['#c08a48','#e3b569','#8f5c2c']);
  for(const p of fx){c.globalAlpha=clamp(p.l,0,1);if(p.h)heart(c,p.x,p.y,1.6,p.c);else E(c,p.x,p.y,7*p.l+2,7*p.l+2,p.c)}c.globalAlpha=1}
 function hud(){$('bar').firstChild.style.width=pl.gr*100+'%';$('eggs').textContent='Ägg '+S.eggs.length+'/15';$('pals').textContent='Vänner '+S.pals.length+'/15'}
-function say(t){const e=$('toast');e.textContent=t;e.hidden=false;e.style.bottom=mode==='build'?$('tools').offsetHeight+24+'px':mode==='bo'?'86px':'22px';toastT=3.6}
+function say(t){lastSay=t;if(S.read&&!topDlg())speakAll([[null,t]]);const e=$('toast');e.textContent=t;e.hidden=false;e.style.bottom=mode==='build'?$('tools').offsetHeight+24+'px':mode==='bo'?'86px':'22px';toastT=3.6}
 const puff=(x,y,c,n,h)=>{for(let i=0;i<(calm?3:n);i++)fx.push({x,y,vx:(Math.random()-.5)*260,vy:-Math.random()*280,l:1,c,h})};
 let ac=null;function snd(f,f2){if(!S.snd)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2||f*1.5,t+.12);v.gain.setValueAtTime(.16,t);v.gain.exponentialRampToValueAtTime(.001,t+.24);o.connect(v).connect(ac.destination);o.start();o.stop(t+.25)}catch(e){}}
 const psc=()=>.36+.32*pl.gr;
@@ -896,7 +939,7 @@ $('nok').onclick=()=>$('newP').hidden=true;$('stang').onclick=()=>$('dList').hid
 function list(){$('nyt').textContent=S.list.length>=30?'Fullt! Ta bort ett djur först':'Nytt djur från ursörjan';const l=$('list');l.textContent='';for(const k of S.list){const d=document.createElement('div'),b=document.createElement('button'),c=document.createElement('canvas'),x=document.createElement('button');b.className='o';b.append(c,k.name);if(k.fam){const m=document.createElement('small');m.style='display:block;font-size:14px;line-height:1.2';m.textContent=(k.ung?'Unge till ':'Barn till ')+k.fam.n.join(' och ');b.append(m)}b.onclick=()=>{hist=[];pl=null;setCr(k);items();$('dList').hidden=true};x.className='x';x.textContent='Ta bort';x.onclick=()=>{if(x.textContent==='Ta bort'){x.textContent='Säkert?';setTimeout(()=>x.textContent='Ta bort',2500);return}S.list=S.list.filter(q=>q!==k);if(cr===k){hist=[];setCr(S.list[0])}save();list();items()};d.append(b);if(S.list.length>1)d.append(x);l.append(d);thumb(c,k,140,90)}}
 $('mine').onclick=()=>{list();$('dList').hidden=false};
 $('nyt').onclick=()=>{if(S.list.length>=30){$('nyt').textContent='Fullt! Ta bort ett djur först';return}$('dList').hidden=true;S.soup=soupNew();save();go('cell')};
-function resize(){const r=$('stage').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);tools()}
+function resize(){const tr=mode==='build'?$('tray').offsetHeight:mode==='bo'?$('boT').offsetHeight:0,low=innerWidth<1000?(mode==='build'?(innerWidth<700?126:64):mode==='bo'?76:64):0;$('talkB').style.setProperty('--tb',(topDlg()?16:tr+low+16)+'px');const r=$('stage').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);tools()}
 const ro=new ResizeObserver(resize);ro.observe($('stage'));
 let last=0;function loop(n){const dt=Math.min(.04,(n-last)/1000||0);last=n;time+=dt;const idle=!$('dP').hidden;if(toastT>0&&(toastT-=dt)<=0)$('toast').hidden=true;if(W&&H&&!idle&&!lab.open&&!saveBox.open){if(mode==='play'){if($('newP').hidden&&$('dW').hidden)step(dt);world()}else if(mode==='bo')boD(dt);else if(mode==='cell'){if($('guide').hidden&&$('pick').hidden&&$('land').hidden)cellStep(dt);cellW()}else build()}if(Object.keys(cache).length>1500)for(const k in cache)delete cache[k];requestAnimationFrame(loop)}
 // Spelare
@@ -1083,7 +1126,7 @@ function pAsk(p){own=p;$('pv').hidden=$('pf').hidden=true;$('pw2').hidden=false;
 $('wy').onclick=()=>{own.id='1';own.ok=1;if(!players.includes(own))players.push(own);saveP();playAs('1')};
 $('wn').onclick=()=>{$('pw2').hidden=true;pForm('?','Vem har byggt dem?')};
 function pForm(id,t){$('files').hidden=!pEdit||!id;$('firstImport').hidden=players.length>0||id!==null;pId=id;$('pw2').hidden=true;$('pv').hidden=true;$('pf').hidden=false;$('pt').textContent=t;$('pn').value=(players.find(p=>p.id===id)||{}).name||'';$('pd').hidden=$('pz').hidden=!pEdit;$('pz').textContent='Börja om från början';$('pb').hidden=!pEdit||!hasB(id);$('pd').textContent='Ta bort';$('pc').hidden=!players.length||id==='?'}
-function pShow(){$('newImport').hidden=pEdit||players.length>=6;tgt=null;keys={};$('dP').hidden=false;$('pw2').hidden=true;const p1=players.find(p=>p.id==='1');if(p1&&!p1.ok&&readP('1')){pEdit=false;pAsk(p1);return}if(!players.length){pEdit=false;pForm(null,'Vad heter du?');return}
+function pShow(){$('newImport').hidden=pEdit||players.length>=6;tgt=null;keys={};$('dP').hidden=false;resize();$('pw2').hidden=true;const p1=players.find(p=>p.id==='1');if(p1&&!p1.ok&&readP('1')){pEdit=false;pAsk(p1);return}if(!players.length){pEdit=false;pForm(null,'Vad heter du?');return}
  $('pv').hidden=false;$('pf').hidden=true;$('pq').textContent=pEdit?'Vem vill du ändra?':'Vem ska spela?';$('pe').textContent=pEdit?'Klar':'Ändra spelare';const e=$('pg');e.textContent='';
  for(const p of players){const v=readP(p.id),b=document.createElement('button'),c=document.createElement('canvas'),m=document.createElement('small'),k=v&&(v.list.find(x=>x.id===v.cur)||v.list[0]);b.append(c,p.name,m);const n=v?v.list.length:0;m.textContent=v===undefined?'Kan inte läsas':v&&v.soup?INF[v.soup.st||0][2]:n+' djur';if(validRound(v?.quiz?.round))m.textContent+=' · Quiz kvar';e.append(b);if(k&&!v.soup)thumb(c,k,160,120);else{const g2=fit(c,160,120),so=v&&v.soup||soupNew();g2.translate(80,64);const co=Object.entries(so.ts).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);DR(so.st)(g2,36,co[0]||'#a5dccb',co[1]||'#ffc02e',so.up,1,0,{t:1,blink:false})}b.onclick=()=>pEdit?pForm(p.id,'Byt namn'):playAs(p.id)}
  if(!pEdit&&players.length<6){const b=document.createElement('button'),c=document.createElement('canvas');b.append(c,'Ny spelare');b.style.background='#ffffff73';const g2=fit(c,160,120);L(g2,'M80 30V94M48 62H112',INK,14);b.onclick=()=>pForm(null,'Vad heter du?');e.append(b)}}
@@ -1094,7 +1137,75 @@ $('pd').onclick=()=>{const b=$('pd');if(b.textContent==='Ta bort'){b.textContent
 document.querySelectorAll('.byt').forEach(b=>b.onclick=()=>{if(!save())return;pEdit=false;pShow()});
 // Helskärm när spelet körs i webbläsaren. Från hemskärmsikonen behövs den inte.
 const DE=document.documentElement,fsOn=DE.requestFullscreen||DE.webkitRequestFullscreen;
-$('fs').hidden=!!navigator.standalone||matchMedia('(display-mode:standalone)').matches||!fsOn;$('fs').onclick=()=>{try{const p=document.fullscreenElement||document.webkitFullscreenElement?(document.exitFullscreen||document.webkitExitFullscreen).call(document):fsOn.call(DE);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+const asApp=!!navigator.standalone||matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches;
+// iPad presenterar sig som Mac. Helskärm i Safari där avbryts när man drar nedåt, så iPad får hemskärmsappen i stället.
+const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+$('fs').hidden=asApp||ios||!fsOn;$('fs').onclick=()=>{try{const p=document.fullscreenElement||document.webkitFullscreenElement?(document.exitFullscreen||document.webkitExitFullscreen).call(document):fsOn.call(DE);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+// Safari och hemskärmsappen sparar var för sig. Alla spelare följer med i adressens #-del, som aldrig skickas till servern,
+// och i urklipp som reserv. manifest.json saknar start_url med flit, så att ikonen öppnar adressen med djuren.
+const MOVE='#flytt=',MARK='knasdjur-flyttad';
+async function squeeze(bytes,way){
+ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new way('deflate-raw'))).arrayBuffer())
+}
+async function packAll(){
+ const all=players.map(p=>({id:p.id,name:p.name,game:readP(p.id)})).filter(x=>x.game);
+ const raw=new TextEncoder().encode(JSON.stringify({format:'KnasDjuren-flytt',version:1,date:Date.now(),players:all}));
+ let bytes=raw,head='0';
+ if(window.CompressionStream)try{bytes=await squeeze(raw,CompressionStream);head='1'}catch{bytes=raw;head='0'}
+ let t='';for(let i=0;i<bytes.length;i+=8192)t+=String.fromCharCode(...bytes.subarray(i,i+8192));
+ return{code:head+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),count:all.length,skipped:players.length-all.length}
+}
+async function readAll(text){
+ const m=/#flytt=([01])([\w-]+)/.exec(text.replace(/\s/g,''));if(!m)throw Error();
+ let bytes=Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ if(m[1]==='1')bytes=await squeeze(bytes,DecompressionStream);
+ const v=JSON.parse(new TextDecoder().decode(bytes),(k,x)=>{if(['__proto__','prototype','constructor'].includes(k))throw Error();return x});
+ if(v?.format!=='KnasDjuren-flytt'||v.version!==1||!Array.isArray(v.players))throw Error();
+ const ok=v.players.filter(p=>p&&/^\w{1,30}$/.test(p.id)&&typeof p.name==='string'&&p.name.trim()&&validTransfer(decodeGame(JSON.stringify(p.game))));
+ if(!ok.length)throw Error();return ok
+}
+// Lägger alltid till. Skriver aldrig över en spelare som redan finns.
+function addAll(list){
+ let n=0;for(const p of list){
+  if(players.length>=6)break;
+  const id=players.some(q=>q.id===p.id)||localStorage.getItem(key(p.id))!==null?String(Date.now()+n):p.id;
+  localStorage.setItem(key(id),JSON.stringify(p.game));
+  players.push({id,name:p.name.trim().slice(0,12),ok:1,r1:1});n++
+ }
+ saveP();return n
+}
+const shareIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fff"/><path d="M17 20h-4v19h22V20h-4M24 29V9M17 15l7-7 7 7" fill="none" stroke="#1677ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const plusIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fff"/><rect x="10" y="10" width="28" height="28" rx="7" fill="none" stroke="#12344a" stroke-width="3"/><path d="M24 17v14M17 24h14" stroke="#12344a" stroke-width="3" stroke-linecap="round"/></svg>';
+async function appGuide(){
+ const body=vaultPage('Spela utan adressfält');body.textContent='Packar djuren …';
+ let pack;try{pack=await packAll()}catch{body.textContent='Det gick inte att packa djuren. Inget är ändrat.';return}
+ if(!vault.open)return;
+ const link=location.origin+location.pathname+MOVE+pack.code;
+ if(pack.count)history.replaceState(null,'',MOVE+pack.code);
+ body.innerHTML='<p class="summary" id="mvInfo"></p><button class="go" id="mvCopy">1. Kopiera djuren</button><ol><li>'+shareIcon+'<span>2. Tryck på <b>Dela</b> i Safari. Den kan ligga under <b>•••</b>.</span></li><li>'+plusIcon+'<span>3. Välj <b>Lägg till på hemskärmen</b>. Har du valet <b>Öppna som webbapp</b> ska det vara på.</span></li><li><img src="icon-180.png" alt=""><span>4. Öppna den <b>nya</b> ikonen. Djuren ska finnas där. Annars trycker du på <b>Hämta mina djur</b>.</span></li></ol>';
+ $('mvInfo').textContent=(pack.count===1?'1 spelare följer med. ':pack.count+' spelare följer med. ')+(pack.skipped?'En sparning som inte kan läsas följer inte med. ':'')+'Inget försvinner härifrån.';
+ $('mvCopy').hidden=!pack.count;
+ $('mvCopy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('mvCopy').textContent='✓ Kopierat'}catch{$('mvCopy').textContent='Gå vidare till steg 2'}}
+}
+$('appGo').hidden=!ios||asApp;$('appGo').onclick=appGuide;
+vault.addEventListener('close',()=>{if(location.hash.startsWith(MOVE))history.replaceState(null,'',location.pathname+location.search)});
+async function takeAll(text){
+ try{const n=addAll(await readAll(text));if(!n)throw Error();vault.close();pEdit=false;pShow();return true}catch{return false}
+}
+async function fetchPage(){
+ let text='';try{text=await navigator.clipboard.readText()}catch{}
+ if(text&&await takeAll(text))return;
+ const body=vaultPage('Hämta mina djur');
+ body.innerHTML='<p>Öppna spelet i Safari och tryck på <b>Ta bort adressfältet</b> och sedan <b>Kopiera djuren</b>. Klistra in här.</p><textarea id="mvText" aria-label="Klistra in djuren" placeholder="Klistra in här" autocomplete="off" spellcheck="false"></textarea><button class="go" id="mvTake">Hämta</button><p id="mvErr" role="status"></p>';
+ $('mvTake').onclick=async()=>{if(!await takeAll($('mvText').value))$('mvErr').textContent='Det gick inte. Kopiera djuren igen och klistra in allt.'}
+}
+for(const b of document.querySelectorAll('.fetchAll')){b.hidden=!asApp;b.onclick=fetchPage}
+async function autoMove(){
+ if(!location.hash.startsWith(MOVE))return;
+ const code=location.hash,mark=code.length+code.slice(-40);
+ history.replaceState(null,'',location.pathname+location.search);
+ try{if(players.length||localStorage.getItem(MARK)===mark)return;const n=addAll(await readAll(code));if(n){localStorage.setItem(MARK,mark);pShow()}}catch{}
+}
 const exhibits=[
  ['Urbakterie','Vissa bakterier simmar med en snurrande tråd som kallas gissel. Bakterier fanns långt före djuren.'],
  ['Trilobit','Tre långa fält löpte längs ryggen. Trilobiter ömsade sitt hårda skal när de växte.'],
@@ -1566,7 +1677,7 @@ function storeQ(){
 $('challenge').onclick=()=>roundQ(lastStage);
 $('learn').onclick=$('labOpen').onclick=hubQ;
 
-function start(d){if(!loadPlayers())return;resize();showS();sl();tabs();items();bG=ground(cr);if(d&&d.me&&players.some(p=>p.id===d.me)){playAs(d.me);if(d.mode==='play'&&!S.soup){go('play',d.wi);pl.gr=cr.growth??d.gr??0;hud()}}else pShow();requestAnimationFrame(loop)}
+function start(d){if(!loadPlayers())return;resize();showS();sl();tabs();items();bG=ground(cr);if(d&&d.me&&players.some(p=>p.id===d.me)){playAs(d.me);if(d.mode==='play'&&!S.soup){go('play',d.wi);pl.gr=cr.growth??d.gr??0;hud()}}else pShow();requestAnimationFrame(loop);autoMove()}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({me,mode,wi,gr:pl?pl.gr:0,baby:pl?pl.baby:false}));
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
 }

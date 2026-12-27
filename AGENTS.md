@@ -44,7 +44,7 @@ Lägg till i `WS` och rita miljön i `deco()`. Uppdatera summorna `/15` i `hud()
 ## Sparad data
 
 - `knasdjur-sp`: spelarna, `[{id, name, ok, r1}]`
-- `knasdjur` (spelare med id `1`) och `knasdjur-<id>`: `{list, cur, un, eggs, pals, snd, soup, quiz}`
+- `knasdjur` (spelare med id `1`) och `knasdjur-<id>`: `{list, cur, un, eggs, pals, snd, soup, quiz, read}`
 - `knasdjur-bak-<id>`: säkerhetskopia från "Börja om från början"
 - `knasdjur-auto-<id>` innehåller en tidigare fungerande sparning från `snapshot`. Spara huvudfilen först. Manuell omstart använder fortfarande sin egen nyckel.
 - `knasdjur-original-<id>` bevarar en oläsbar originalfil vid återställning. Den får inte ersättas av en annan skadad fil.
@@ -63,6 +63,14 @@ Lägg till i `WS` och rita miljön i `deco()`. Uppdatera summorna `/15` i `hud()
 - Behåll nycklarna i `labParts` och ordningen i `exhibits` och `mutations`. Quizdelar har flaggan `quiz` och ingår inte i världarnas `LOCK`. De får inte slumpas fram av `rnd` eller som överraskning i `child`.
 - Prova högtalaren på en enhet med svensk röst vid ändringar av uppläsning.
 
+## Uppläsning
+
+En del spelare kan inte läsa än. Knappen `#talk` läser `whatNow()`. När `S.read` är på läses även `say()`, nya `.dlg`-rutor och quizet av sig självt. Ny text som barnet behöver ska därför gå via `say()`, ligga i en `.dlg` eller läggas till i `whatNow()`. Skriv texter som låter bra högt.
+
+## Hemskärmsappen på iPad
+
+Safari och hemskärmsappen sparar var för sig. `appGuide()` lägger alla spelare i adressens `#flytt=`-del och i urklipp. `autoMove()` tar emot dem första gången appen öppnas tom, och `fetchPage()` är reservvägen. `addAll()` skriver aldrig över en spelare. Lägg inte tillbaka `start_url` i `manifest.json`, då öppnas ikonen utan djuren. Lägg aldrig speldata före `#`, eftersom det skickas till servern. Helskärms-API:t används inte på iPad: det avbryts när man drar nedåt.
+
 ## Tester
 
 ```
@@ -76,6 +84,8 @@ python3 fynd.py      # uppdrag, hjälpare, val och sparade fynd
 python3 varldar.py   # alla ägg går att få med rätt del, och bara då; superkrafter
 python3 boet.py      # ägg, arv, uppväxt
 python3 sparskydd.py # trasiga sparningar, skrivfel, Boet och tillväxt per djur
+python3 flytt.py     # från Safari till hemskärmsappen med alla spelare
+python3 lasning.py   # uppläsning med låtsasröst
 python3 spelare.py   # flera spelare, börja om, hämta tillbaka
 python3 speltid.py   # hur lång tid stadierna tar (snabb spelare och barn)
 ```

@@ -4,7 +4,13 @@ Ett svenskt varelsespel för barn (cirka 6–9 år), gjort för iPad. Man börja
 
 **Spela:** https://jimmykar.github.io/KnasDjuren/
 
-På iPad: öppna länken i Safari, Dela → Lägg till på hemskärmen, och starta från ikonen.
+### Spela utan adressfält på iPad
+
+Öppna spelarvalet i Safari och tryck på **Ta bort adressfältet**. Följ de fyra stegen och starta sedan alltid från den nya ikonen. Alla spelare och djur följer med. Syns de inte trycker du på **Hämta mina djur** i den nya appen. Originalen i Safari finns kvar.
+
+### Högläsning
+
+Tryck på **högtalaren** så läser spelet upp det som syns. Tryck sedan på **Läs allt** för att allt ska läsas av sig självt. Inställningen gäller bara den spelaren.
 
 ## Från cell till land
 
