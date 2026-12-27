@@ -51,7 +51,7 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 #toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;max-width:88%;text-align:center;background:var(--ink);color:#fff;border-radius:18px;padding:10px 20px;font-size:19px;pointer-events:none}
 </style>
 <div class="top" id="hud" hidden><button id="back">Bygg om</button><button id="vw">Världar</button><span class="sp"></span><span class="st">Växer <span id="bar"><i></i></span></span><span class="st" id="eggs"></span><span class="st" id="pals"></span><button id="snd">Ljud på</button></div>
-<div class="top" id="cellB" hidden><h1 id="ct" style="color:#fff;background:var(--ink);border-radius:16px;padding:10px 14px">Ursörjan</h1><span class="sp"></span><span class="st">Växer <span class="bar"><i id="cbar"></i></span></span><button class="byt" aria-label="Byt spelare"></button><button id="skip">Hoppa över</button></div>
+<div class="top" id="cellB" hidden><h1 id="ct" style="color:#fff;background:var(--ink);border-radius:16px;padding:10px 14px">Ursörjan</h1><button id="trail"></button><span class="sp"></span><span class="st">Växer <span class="bar"><i id="cbar"></i></span></span><button class="byt" aria-label="Byt spelare"></button><button id="skip">Hoppa över</button></div>
 <style>
 #boB h1{background:var(--paper);border-radius:16px;padding:10px 14px}
 #boA{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;pointer-events:none}#boA button{pointer-events:auto;font-size:20px;min-height:54px;padding:8px 22px}
@@ -104,6 +104,13 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 <div class="dlg" id="dList" hidden><div role="dialog" aria-label="Mina djur"><h2>Mina djur</h2><div id="list"></div><button id="nyt" class="go">Nytt djur från ursörjan</button> <button id="stang">Stäng</button></div></div>
 <div class="dlg" id="dW" hidden><div role="dialog" aria-label="Världar"><h2>Vart vill du resa?</h2><div id="ww"></div><button id="wx">Stäng</button></div></div>
 <div class="dlg" id="newP" hidden><div role="dialog" aria-label="Ny del"><h2 id="nt"></h2><canvas id="nc"></canvas><p>Den finns nu när du bygger.</p><button id="nok" class="go">Toppen!</button></div></div>
+<style>
+#trail{background:#ffe184}
+#fact{background:#d5f5ed;padding:16px;border-radius:18px}
+#resume{background:#ffcd50}
+@media(max-width:700px){#cellB{gap:6px;padding:8px;font-size:15px}#cellB button,#cellB .st{padding:5px 9px}#ct{font-size:17px}#cellB .bar{width:64px}#cellB .sp{display:none}}
+</style>
+<div class="dlg" id="guide" hidden><div role="dialog" aria-labelledby="topic"><h2 id="topic"></h2><p id="task"></p><p id="fact"></p><button id="resume">Spela vidare</button></div></div>
 <div class="dlg" id="pick" hidden><div role="dialog" aria-label="Välj en del"><h2>Du har vuxit! Välj en del</h2><div id="pk"></div></div></div>
 <div class="dlg" id="land" hidden><div role="dialog" aria-labelledby="lh"><h2 id="lh"></h2><canvas id="lc"></canvas><p id="lp"></p><canvas id="tl" role="img" aria-label="Tidslinje över livets utveckling"></canvas><button id="lok" class="go"></button></div></div>
 <script>
@@ -460,37 +467,147 @@ function build(){const c=g,b=box(cr);gy=H*(H<420?.78:.8);const top=W<700?178:72,
  if(sel&&sel.p&&cr.ps.includes(sel.p)){const p=sel.p,[x,y]=pos(cr,p),d=D[p.t],l=(d.len||0)*p.s/2,r=outA(p)+p.a,sg=d.dn?-1:1;c.strokeStyle='#fff';c.lineWidth=5;c.setLineDash([12,10]);c.lineDashOffset=calm?0:-time*20;c.beginPath();c.arc(d.leg?x:x+Math.sin(r)*l*sg,d.leg?(y+ground(cr))/2:y-Math.cos(r)*l*sg,Math.max(30,l+16)*(d.leg?1.4:1),0,T);c.stroke();c.setLineDash([])}
  for(const p of poof){p.l-=.05;E(c,p.x,p.y,40*(1-p.l)+10,40*(1-p.l)+10,`rgba(255,255,255,${Math.max(0,p.l)})`)}poof=poof.filter(p=>p.l>0);c.restore()}
 // Ursörjan
-const UP={gissel:['Svans','Simmar fortare','tail'],tagg:['Taggar','Skyddar mot stora','spike'],mun:['Sugmun','Drar till sig mat','tongue'],oga:['Fler ögon','Ser längre bort','tri'],cil:['Flimmerhår','Svänger snabbt','fur'],mage:['Stor mage','Små celler mättar mer',''],van:['Cellvän','En kompis som äter åt dig',''],klibb:['Klibbig hinna','Bromsar stora celler',''],lys:['Lyskärna','Lockar till sig mat','']},UM={trad:['Långa trådar','Når mat längre bort',''],puls:['Stark puls','Simmar fortare',''],brann:['Bränntrådar','Skyddar mot stora',''],glod:['Glöd','Lockar till sig mat',''],hatt:['Stor klocka','Allt mättar mer',''],mvan:['Manetvän','En kompis som äter åt dig',''],gele:['Geléhud','Bromsar stora maneter',''],snurr:['Snurrkant','Svänger snabbt','']},UB={benm:['Starka muskler','Slingrar fortare',''],antenn:['Känselspröt','Når mat längre bort',''],klor:['Taggborst','Skyddar mot stora',''],skalv:['Seg hud','Bromsar stora kryp',''],stjartf:['Platt svans','Svänger snabbt',''],glans:['Glittrig hud','Lockar till sig mat',''],sil:['Silmun','Allt mättar mer',''],kvan:['Maskvän','En kompis som äter åt dig','']},UA={simh:['Simfötter','Simmar fortare',''],tung:['Lång tunga','Når mat längre bort',''],gift:['Giftprickar','Skyddar mot stora',''],slem:['Slem','Bromsar stora djur',''],hoppb:['Hoppben','Svänger snabbt',''],kam:['Vacker kam','Lockar till sig mat',''],gap:['Stort gap','Allt mättar mer',''],lvan:['Grodvän','En kompis som äter åt dig','']},EF={fast:['gissel','fena','puls','benm','simh'],lure:['lys','glod','prick','glans','kam'],reach:['mun','lampa','trad','antenn','tung'],shield:['tagg','horn','skal','brann','klor','gift'],slow:['klibb','black','gele','skalv','slem'],turn:['cil','segel','snurr','stjartf','hoppb'],mate:['van','mvan','stim','kvan','lvan'],rich:['kaft','hatt','sil','gap']},ef=k=>S.soup.up.reduce((n,u)=>n+(EF[k].includes(u)?(OPT()[u]?1:.35):0),0),INF={0:['Ursörjan','Håll fingret dit du vill simma. Ät prickarna!','I ursörjan'],.5:['Manethavet','Nu är du ett manetdjur! Ät prickar och små celler.','I manethavet','Många celler blev ett djur!','För omkring 600 miljoner år sedan började celler hålla ihop och bli djur. Några av de första liknade maneter.'],.75:['Havsbottnen','Nu är du en urmask! Ät frön och småmaskar.','På havsbottnen','Du blev en urmask!','För omkring 540 miljoner år sedan fick små maskliknande djur en ryggsträng. Den blev till vår ryggrad!'],1:['Urhavet','Nu är du en fisk! Ät räkor och små fiskar.','I urhavet','Du blev en fisk!','För omkring 520 miljoner år sedan simmade de första fiskarna. De hade ryggsträng, precis som urmasken.'],2:['Sumpen','Nu är du ett groddjur! Ät flugor och små grodyngel.','I sumpen','Du blev ett groddjur!','För omkring 370 miljoner år sedan fick några fiskar ben i stället för fenor. De kunde andas luft.']},OPT=()=>({0:UP,.5:UM,.75:UB,1:UF,2:UA})[S.soup.st||0],DR=st=>({0:cellD,.5:jellyD,.75:wormD,1:fishD,2:amphD})[st||0],UF={fena:['Stor fena','Simmar ännu fortare','fin'],horn:['Horn','Skrämmer stora fiskar','horn'],lampa:['Lampa','Lockar till sig mat','ant'],kaft:['Storkäft','Allt mättar mer','fang'],skal:['Pansar','Tål stötar från stora','shell'],segel:['Segelfena','Svänger snabbt','sail'],stim:['Fiskstim','Kompisar som äter åt dig',''],black:['Bläck','Bromsar stora fiskar',''],prick:['Lysprickar','Lockar till sig mat','']},DEEP=1700,NEZ={0:[16,22,28,34,40,46],.5:[22,28,34,40,46],.75:[24,30,36,42,48,54],1:[26,32,38,44,50,56],2:[28,34,40,46,52,58]},SQ=[0,.5,.75,1,2],deep=()=>S.soup&&(S.soup.st===.5||S.soup.st===1),NE=()=>NEZ[S.soup.st||0],ZO=[1,1.25,1.5,1.75,2,2.25],need=()=>NE()[S.soup.lv]||46;
+const UP={gissel:['Svans','Simmar fortare','tail'],tagg:['Taggar','Skyddar mot stora','spike'],mun:['Sugmun','Drar till sig mat','tongue'],oga:['Fler ögon','Ser längre bort','tri'],cil:['Flimmerhår','Svänger snabbt','fur'],mage:['Stor mage','Små celler mättar mer',''],van:['Cellvän','En kompis som äter åt dig',''],klibb:['Klibbig hinna','Bromsar stora celler',''],lys:['Lyskärna','Lockar till sig mat','']},UM={trad:['Långa trådar','Når mat längre bort',''],puls:['Stark puls','Simmar fortare',''],brann:['Bränntrådar','Skyddar mot stora',''],glod:['Glöd','Lockar till sig mat',''],hatt:['Stor klocka','Allt mättar mer',''],mvan:['Manetvän','En kompis som äter åt dig',''],gele:['Geléhud','Bromsar stora maneter',''],snurr:['Snurrkant','Svänger snabbt','']},UB={benm:['Starka muskler','Slingrar fortare',''],antenn:['Känselspröt','Når mat längre bort',''],klor:['Taggborst','Skyddar mot stora',''],skalv:['Seg hud','Bromsar stora kryp',''],stjartf:['Platt svans','Svänger snabbt',''],glans:['Glittrig hud','Lockar till sig mat',''],sil:['Silmun','Allt mättar mer',''],kvan:['Maskvän','En kompis som äter åt dig','']},UA={simh:['Simfötter','Simmar fortare',''],tung:['Lång tunga','Når mat längre bort',''],gift:['Giftprickar','Skyddar mot stora',''],slem:['Slem','Bromsar stora djur',''],hoppb:['Hoppben','Svänger snabbt',''],kam:['Vacker kam','Lockar till sig mat',''],gap:['Stort gap','Allt mättar mer',''],lvan:['Grodvän','En kompis som äter åt dig','']},EF={fast:['gissel','fena','puls','benm','simh'],lure:['lys','glod','prick','glans','kam'],reach:['mun','lampa','trad','antenn','tung'],shield:['tagg','horn','skal','brann','klor','gift'],slow:['klibb','black','gele','skalv','slem'],turn:['cil','segel','snurr','stjartf','hoppb'],mate:['van','mvan','stim','kvan','lvan'],rich:['kaft','hatt','sil','gap']},ef=k=>S.soup.up.reduce((n,u)=>n+(EF[k].includes(u)?(OPT()[u]?1:.35):0),0),INF={.25:['Cellflocken','Samla cellerna i guldringar!','I cellflocken','Tillsammans!','Ibland sitter celler ihop efter att de delat sig. I ett djur har olika celler olika jobb.'],
+1.5:['Grundviken','Stanna i guldringen och vila på fenorna!','I grundviken','Fenor med ben inuti!','För 375 miljoner år sedan levde fisken Tiktaalik. Den kunde stötta sig på sina starka fenor.'],
+0:['Ursörjan','Håll fingret dit du vill simma. Ät prickar och stanna i solen!','I ursörjan'],.5:['Manethavet','Ät prickar och simma genom guldringarna!','I manethavet','Många celler blev ett djur!','Livets träd har många grenar. Nu provar du maneternas gren. En manet har muskler men inga ben!'],.75:['Havsbottnen','Ät prickar och stanna i guldringen för att gräva!','På havsbottnen','Du blev en urmask!','Nu byter vi gren! Små djur med mjuk kropp grävde gångar i havets botten. En del spår finns kvar än i dag.'],1:['Urhavet','Ät räkor och följ fiskarna i guldringar!','I urhavet','Du blev en fisk!','För över 500 miljoner år sedan simmade tidiga fiskar i havet. En böjlig stav i kroppen gav stöd. Den kallas ryggsträng.'],2:['Sumpen','Fånga flugor och hitta bladen i guldringar!','I sumpen','Fyra ben!','Under många miljoner år utvecklades fenor till ben på en gren av fiskarnas släktträd. De första fötterna användes i vatten!']},OPT=()=>({0:UP,.25:colonyParts,1.5:shoalParts,.5:UM,.75:UB,1:UF,2:UA})[S.soup.st||0],DR=st=>({0:cellD,.25:colonyD,1.5:lobeD,.5:jellyD,.75:wormD,1:fishD,2:amphD})[st||0],UF={fena:['Stor fena','Simmar ännu fortare','fin'],horn:['Horn','Skrämmer stora fiskar','horn'],lampa:['Lampa','Lockar till sig mat','ant'],kaft:['Storkäft','Allt mättar mer','fang'],skal:['Pansar','Tål stötar från stora','shell'],segel:['Segelfena','Svänger snabbt','sail'],stim:['Fiskstim','Kompisar som äter åt dig',''],black:['Bläck','Bromsar stora fiskar',''],prick:['Lysprickar','Lockar till sig mat','']},DEEP=1700,NEZ={.25:[20,26,32,38,44],1.5:[30,36,42,48,54],0:[16,22,28,34,40,46],.5:[22,28,34,40,46],.75:[24,30,36,42,48,54],1:[26,32,38,44,50,56],2:[28,34,40,46,52,58]},SQ=[0,.25,.5,.75,1,1.5,2],deep=()=>S.soup&&(S.soup.st===.5||S.soup.st===1),NE=()=>NEZ[S.soup.st||0],ZO=[1,1.25,1.5,1.75,2,2.25],need=()=>NE()[S.soup.lv]||46;
+// Två nya grenar. Gamla sparningar använder fortfarande sina ursprungliga st.
+const colonyParts={
+ band:['Cellband','Drar in mat',''],flock:['Systergrupp','En grupp hjälper dig',''],
+ paddel:['Små åror','Simmar fortare',''],hinna:['Geléskal','Skyddar mot stora',''],
+ sol:['Solfläckar','All mat mättar mer',''],spiral:['Spiral','Svänger snabbt','']
+};
+const shoalParts={
+ lob:['Muskelfenor','Simmar fortare','fin'],platta:['Benplåtar','Skyddar mot stora','shell'],
+ gap2:['Bred nos','Når mat längre bort',''],par:['Simpar','En vän hämtar mat',''],
+ roder:['Stjärtfena','Svänger snabbt','tail'],sinnen:['Ljusband','Lockar till sig mat','']
+};
+for(const [key,ids] of Object.entries({reach:['band','gap2'],mate:['flock','par'],fast:['paddel','lob'],shield:['hinna','platta'],rich:['sol'],turn:['spiral','roder'],lure:['sinnen']}))EF[key].push(...ids);
+function colonyD(c,R,a,b,u,dx,dy,o){
+ const t=calm?0:o.t;
+ c.save();c.scale(R/50,R/50);
+ E(c,0,0,57,57,u.includes('hinna')?'#beffff99':'#bcffff40');
+ for(let i=0;i<7;i++){
+  c.save();c.rotate(i*T/7+t*(u.includes('spiral')?.65:.15));c.translate(34+2*Math.sin(t*3+i),0);
+  if(u.includes('paddel'))L(c,'M12 0Q28 -14 37 5',b,5);
+  if(u.includes('band'))L(c,'M0 0L-14 27',shade(a,.5),6);
+  E(c,0,0,17,16,shade(a,.32));E(c,0,0,14,13,a);E(c,2,1,7,7,u.includes('sol')?'#ffda50':b);E(c,7,-6,4,3,'#ffffffaa');c.restore()
+ }
+ cellD(c,24,a,b,u,dx,dy,o);c.restore()
+}
+function lobeD(c,R,a,b,u,dx,dy,o){
+ const t=calm?0:o.t;
+ c.save();c.scale(dx<0?-R/50:R/50,R/50);c.rotate(clamp(Math.atan2(dy,Math.abs(dx)+.4),-.55,.55));
+ c.save();c.scale(1.12,.72);fishD(c,43,a,b,u.includes('roder')?['gissel']:[],1,0,o);c.restore();
+ E(c,39,6,u.includes('gap2')?34:25,12,a);L(c,'M39 9Q52 12 61 7',INK,2);
+ for(let i=0;i<6;i++)E(c,-45+i*11,-6,4,3,u.includes('sinnen')?'#fffcb0':b);
+ if(u.includes('platta'))for(let i=0;i<4;i++)E(c,-34+i*12,-16,8,6,shade(a,.35));
+ for(const x of [-32,14]){
+  c.save();c.translate(x,11);c.rotate(.4+.4*Math.sin(t*5+x));if(u.includes('lob'))c.scale(1.25,1.2);
+  E(c,0,12,10,17,shade(a,-.15));P(c,'M-7 20Q-18 30 -15 39Q0 45 15 37L7 20Z',b);
+  L(c,'M-4 24L-8 36M0 24V38M4 24L8 35',shade(b,-.25),2);c.restore()
+ }
+ c.restore()
+}
+// Frivilliga fynd. Bara antalet sparas. Nya mål placeras inom synhåll.
+const trails={
+ 0:['☀','Solljus','Stanna i ljuset!','En del celler använder ljus för att göra sin egen mat.',true],
+ .25:['✿','Cellvänner','Hitta tre celler!','När en cell delar sig kan de två nya cellerna sitta ihop.'],
+ .5:['◎','Strömringar','Simma genom ringarna!','Maneter drar ihop sin klocka och pressar ut vatten. Då åker de framåt.'],
+ .75:['✧','Sandspår','Stanna och gräv!','Mjuka djur kan lämna spår i sand. Spåren kan bli fossil.',true],
+ 1:['➤','Snabbfiskar','Följ fiskarna!','Med sidolinjen känner en fisk rörelser i vattnet.'],
+ 1.5:['❋','Viloplatser','Vila på fenorna!','I fenorna hos Tiktaalik fanns ben som liknar våra armben.',true],
+ 2:['♧','Blad','Hitta tre blad!','Många groddjur kan andas genom sin fuktiga hud.']
+};
+function trailUI(){
+ const q=S.soup,[icon,name]=trails[q.st||0];
+ $('trail').textContent=icon+' '+name+' '+(q.finds||0)+'/3';
+}
+function placeFind(v){
+ const q=S.soup;if(q.finds===3)return;
+ const a=Math.random()*T;
+ ce.goal={x:ce.x+Math.cos(a)*v[0]*.32,y:camY(v)+Math.sin(a)*v[1]*.23,wait:0,angle:a};
+ if(deep())ce.goal.y=clamp(ce.goal.y,-DEEP+50,DEEP-50)
+}
+function findStep(dt,v,R){
+ const q=S.soup,m=ce.goal;if(!m)return;
+ if(Math.abs(m.x-ce.x)>v[0]*.49||Math.abs(m.y-camY(v))>v[1]*.48){placeFind(v);return}
+ const d=Math.hypot(m.x-ce.x,m.y-ce.y),stop=trails[q.st||0][4];
+ if(q.st===1||q.st===.25){
+  m.x+=Math.cos(m.angle+time)*(q.st===1?100:38)*cz*dt;
+  m.y+=Math.sin(m.angle+time)*32*cz*dt
+ }
+ if(d>R+32*cz){m.wait=0;return}
+ if(stop){
+  if(Math.hypot(ce.vx,ce.vy)>90*cz)return;
+  m.wait+=dt;if(m.wait<.85)return
+ }
+ q.finds=(q.finds||0)+1;ce.goal=null;
+ puff(m.x,m.y,'#ffdf61',20);snd(550,900+q.finds*150);
+ if(q.finds===3)say('En ny vän hjälper dig!')
+ else{placeFind(v);say(trails[q.st||0][2]+' '+q.finds+'/3')}
+ trailUI();save()
+}
+function drawFind(c){
+ const m=ce.goal;if(!m)return;
+ const st=S.soup.st||0,[icon,,,,stop]=trails[st];
+ c.save();c.translate(m.x,m.y);c.scale(cz,cz);
+ const r=43+(calm?0:3*Math.sin(time*4));
+ E(c,0,0,r+12,r+12,'#ffda573d');E(c,0,0,r,r,'#12344aab');
+ c.lineWidth=4;c.strokeStyle='#ffe16a';c.beginPath();c.arc(0,0,r,0,T);c.stroke();
+ if(st===.25||st===1)(st===1?fishD:cellD)(c,19,'#ffa53e','#ffdf61',[],Math.cos(m.angle+time),0,{t:time});
+ else{c.fillStyle='#fff4aa';c.font='bold 43px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(icon,0,2)}
+ if(stop&&m.wait){c.strokeStyle='#75ffcd';c.lineWidth=9;c.beginPath();c.arc(0,0,r+6,-T/4,T*(m.wait/.85-.25));c.stroke()}
+ c.restore()
+}
+$('trail').onclick=()=>{
+ const q=S.soup,[icon,name,task,fact]=trails[q.st||0];
+ $('topic').textContent=icon+' '+name+' · '+(q.finds||0)+'/3';
+ $('task').textContent=q.finds===3?'Din vän hämtar mat åt dig!':task+' Tre fynd ger en vän som hjälper dig här.';
+ $('fact').textContent=fact;tgt=null;keys={};$('guide').hidden=false
+};
+$('resume').onclick=()=>$('guide').hidden=true;
+
 const FC=['#22b8b0','#ff7a59','#ffc02e','#6cc04a','#3f8efc','#e85d9e'];
 let ce=null,cz=1;
 const cR=()=>c0()*(ce&&ce.pu&&ce.pu.k==='jatte'?1.8:1),c0=()=>(30+S.soup.n/need()*10)*ZO[S.soup.lv],topC=()=>{const e=Object.entries(S.soup.ts).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);return[e[0]||'#a5dccb',e[1]||(e[0]==='#ffc02e'?'#ff7a59':'#ffc02e')]};
 const soupNew=()=>({st:0,pk:0,lv:0,n:0,ts:{},up:[]});
 const camY=v=>deep()?(v[1]>2*DEEP?0:clamp(ce.y,-DEEP-110+v[1]/2,DEEP+110-v[1]/2)):ce.y;
-function soupIn(){const sea=S.soup.st;$('ct').textContent=INF[sea||0][0];ce={star:null,sw:9,pu:null,x:0,y:0,vx:0,vy:0,dx:1,dy:0,eat:0,hurt:0,f:[],o:[],col:topC()[0]};tgt=null;fx=[];cz=ZO[S.soup.lv];const v=view();
+function soupIn(){resetSkip();const sea=S.soup.st;$('ct').textContent=INF[sea||0][0];ce={star:null,sw:9,pu:null,x:0,y:0,vx:0,vy:0,dx:1,dy:0,eat:0,hurt:0,f:[],o:[],col:topC()[0]};tgt=null;fx=[];cz=ZO[S.soup.lv];const v=view();
  for(let i=0;i<38;i++)ce.f.push({x:(Math.random()-.5)*v[0]*1.5,y:(Math.random()-.5)*v[1]*1.5,c:pick(FC),p:Math.random()*T});
  for(let i=0;i<8+Math.min(2,S.soup.lv);i++){const o={};other(o,i<5?.62:1.7,v);ce.o.push(o)}
- cbar();say(INF[sea||0][1])}
+ placeFind(v);trailUI();cbar();say(INF[sea||0][1])}
 const zf=()=>(W+H)/(1750*cz*(S.soup&&S.soup.up.includes('oga')?1.28:1)),view=()=>[W/zf(),H/zf()];
 function edge(q,v,m){const a=Math.random()*T,k=.62+Math.random()*.12;q.x=ce.x+Math.cos(a)*v[0]*k*1.2+(m||0)*Math.cos(a);q.y=ce.y+Math.sin(a)*v[1]*k*1.2+(m||0)*Math.sin(a);if(deep())q.y=clamp(q.y,-DEEP+60,DEEP-60)}
 function other(o,k,v){o.k=k;o.r=c0()*k*(.85+Math.random()*.3);o.c=pick(FC);o.p=Math.random()*T;o.a=Math.random()*T;o.off=0;edge(o,v,o.r)}
 function cbar(){$('cbar').style.width=(NE().slice(0,S.soup.lv).reduce((a,b)=>a+b,0)+S.soup.n)/NE().reduce((a,b)=>a+b,0)*100+'%'}
 function eatC(c,x,y,k){const q=S.soup;k*=1+.25*ef('rich');q.n+=k;q.ts[c]=(q.ts[c]||0)+k;ce.eat=.3;puff(x,y,c,6*k);snd(420+q.n*22,700+q.n*30);
  if(q.n>=need()){q.n=0;if(q.lv>=NE().length-1){next();return}q.lv++;snd(400,1300);puff(ce.x,ce.y,'#ffffff',24);if(ce.o.length<10){const o={};other(o,q.lv%2?1.9:1.5,view());ce.o.push(o)}choose()}save();cbar()}
-function choose(){tgt=null;keys={};const p=$('pk');p.textContent='';const O=OPT();for(const k of Object.keys(O).filter(k=>!S.soup.up.includes(k)).sort(()=>Math.random()-.5).slice(0,3)){const b=document.createElement('button'),c=document.createElement('canvas'),m=document.createElement('small');m.textContent=O[k][1];b.append(c,O[k][0],m);b.onclick=()=>{S.soup.up.push(k);S.soup.pk++;save();$('pick').hidden=true;snd(500,900);say(({0:['','Du får samma färg som maten du äter mest!','Ta en stjärnbubbla så händer något!','Nu kommer det fler stora. Akta dig!','Du börjar bli en riktigt stor cell!','Snart blir du en manet!'],.5:['','Simma ner och titta på botten!','Akta dig för de stora maneterna!','Nu har du tusentals celler!','Snart får du en ryggsträng!'],.75:['','Slingra över sanden och leta mat!','Akta dig för krypen med klor!','Din ryggsträng blir starkare!','Svansen börjar likna en fiskstjärt!','Snart får du fenor!'],1:['','Akta dig för de stora fiskarna!','Simma upp till ytan och titta!','Din fisk blir starkare och starkare!','Titta, du har börjat få ben!','Snart kommer du till sumpen!'],2:['','Benen växer lite för varje steg!','Akta dig för de stora ödlorna!','Nu kan du nästan gå!','Svansen blir kortare!','Snart är du redo för land!']})[S.soup.st||0][S.soup.lv]||'')};p.append(b);const g2=fit(c,120,110);g2.translate(k==='gissel'?78:60,S.soup.st?62:55);DR(S.soup.st)(g2,30,topC()[0],topC()[1],[k],1,0,{t:1,blink:false})}$('pick').hidden=false}
-function line(n,k){const c=fit($('tl'),420,74),q=topC2;c.lineWidth=5;c.strokeStyle='#12344a33';c.beginPath();c.moveTo(30,38);c.lineTo(390,38);c.stroke();for(let i=0;i<6;i++){const x=35+i*70;c.save();c.globalAlpha=1;E(c,x,38,30,30,i===n?'#ffce4a':i<n?'#ffe9a8':'#eee3c8');c.globalAlpha=i<=n?1:.28;c.translate(x,i===1?33:38);if(i<5)DR(SQ[i])(c,[17,14,14,15,14][i],q[0],q[1],[],1,0,{t:1,blink:false,g:1});else if(k){const b=box(k),s=Math.min(48/(b.b-b.a),38/(b.g-b.t));c.translate(-(b.a+b.b)/2*s,18);c.scale(s,s);drawC(c,k,{t:1})}else{c.scale(.16,.16);c.translate(0,110);drawC(c,START,{t:1})}c.restore()}}
+function choose(){tgt=null;keys={};const p=$('pk');p.textContent='';const O=OPT();for(const k of Object.keys(O).filter(k=>!S.soup.up.includes(k)).sort(()=>Math.random()-.5).slice(0,3)){const b=document.createElement('button'),c=document.createElement('canvas'),m=document.createElement('small');m.textContent=O[k][1];b.append(c,O[k][0],m);b.onclick=()=>{S.soup.up.push(k);S.soup.pk++;save();$('pick').hidden=true;snd(500,900);say(({0:['','Du får samma färg som maten du äter mest!','Ta en stjärnbubbla så händer något!','Nu kommer det fler stora. Akta dig!','Du börjar bli en riktigt stor cell!','Snart får du sällskap!'],.5:['','Simma ner och titta på botten!','Akta dig för de stora maneterna!','Nu har du tusentals celler!','Snart provar vi en annan gren!'],.75:['','Slingra över sanden och leta mat!','Akta dig för krypen med klor!','Du slingrar dig så bra!','Svansen börjar likna en fiskstjärt!','Snart får du fenor!'],1:['','Akta dig för de stora fiskarna!','Simma upp till ytan och titta!','Din fisk blir starkare och starkare!','Fenor hjälper dig att styra!','Snart når du grundare vatten!'],2:['','Benen växer lite för varje steg!','Akta dig för de stora ödlorna!','Nu kan du nästan gå!','Svansen blir kortare!','Snart är du redo för land!'],.25:['','Celler kan hjälpas åt!','Små hår kan slå som åror.','Hitta tre celler i guldringar!','Snart provar vi maneternas gren!'],1.5:['','Starka fenor ger stöd.','Med stjärten kan du ta fart!','Prova att vila i en guldring.','Snart är du i sumpen!']})[S.soup.st||0][S.soup.lv]||'')};p.append(b);const g2=fit(c,120,110);g2.translate(k==='gissel'?78:60,S.soup.st?62:55);DR(S.soup.st)(g2,30,topC()[0],topC()[1],[k],1,0,{t:1,blink:false})}$('pick').hidden=false}
+function line(n,k){const c=fit($('tl'),420,74),q=topC2;c.lineWidth=5;c.strokeStyle='#12344a33';c.beginPath();c.moveTo(30,38);c.lineTo(390,38);c.stroke();for(let i=0;i<=SQ.length;i++){const x=28+i*364/SQ.length;c.save();c.globalAlpha=1;E(c,x,38,24,24,i===n?'#ffce4a':i<n?'#ffe9a8':'#eee3c8');c.globalAlpha=i<=n?1:.28;c.translate(x,SQ[i]===.5?33:38);c.scale(.83,.83);if(i<SQ.length)DR(SQ[i])(c,SQ[i]?14:17,q[0],q[1],[],1,0,{t:1,blink:false,g:1});else if(k){const b=box(k),s=Math.min(48/(b.b-b.a),38/(b.g-b.t));c.translate(-(b.a+b.b)/2*s,18);c.scale(s,s);drawC(c,k,{t:1})}else{c.scale(.16,.16);c.translate(0,110);drawC(c,START,{t:1})}c.restore()}}
 let topC2=['#22b8b0','#ffc02e'];
-function next(){const q=S.soup;if(q.st===2){land();return}q.st=SQ[SQ.indexOf(q.st||0)+1];q.lv=q.n=q.pk=0;tgt=null;keys={};save();const c=fit($('lc'),240,180);c.translate(128,92);DR(q.st)(c,58,topC()[0],topC()[1],q.up,1,0,{t:1,blink:false});
+function next(){resetSkip();ce.goal=null;const q=S.soup;if(q.st===2){land();return}q.st=SQ[SQ.indexOf(q.st||0)+1];q.finds=q.lv=q.n=q.pk=0;tgt=null;keys={};save();const c=fit($('lc'),240,180);c.translate(128,92);DR(q.st)(c,58,topC()[0],topC()[1],q.up,1,0,{t:1,blink:false});
  $('lh').textContent=INF[q.st][3];$('lp').textContent=INF[q.st][4];topC2=topC();line(SQ.indexOf(q.st));$('lok').textContent='Vidare!';$('land').hidden=false;snd(300,1400)}
 function land(){const q=S.soup,[a,b]=topC(),c=rnd();c.a=a;c.b=b;c.pat='belly';c.sp=copy(BODY[0][1]).map(n=>({x:n.x*.8,y:n.y,r:n.r}));c.ps=[part('web',1,0,.6),part('web',3,-.1,.6),part(q.up.includes('oga')?'tri':'eye',4,.1,-.35,1.5),part(q.up.includes('kaft')?'fang':(q.up.includes('mun')||q.up.includes('tung'))?'tongue':'smile',4,.35,.45)];
- if(q.up.includes('gissel'))c.ps.unshift(part('tail',0,-.9,-.3,1.1));if(q.up.includes('tagg'))c.ps.push(part('spike',2,0,-.95));if(q.up.includes('skal'))c.ps.push(part('shell',1,.1,-.95,.8));if(q.up.includes('segel'))c.ps.push(part('sail',2,.1,-.95));if(q.up.includes('cil')&&!q.up.includes('skal')&&!q.up.includes('segel'))c.ps.push(part('fur',1,0,-.9,.8));if(q.up.includes('mage')||q.up.includes('gap'))c.sp[2].r+=14;if(q.up.includes('klor')&&!q.up.includes('tagg'))c.ps.push(part('spike',0,-.1,-.95));if(q.up.includes('hoppb')||!q.up.includes('simh'))for(const p of c.ps)if(p.t==='web')p.t=q.up.includes('hoppb')?'frog':'paw';if(q.up.includes('gift'))c.pat='dots';if(q.up.includes('glans'))c.pat='stars';if(q.up.includes('antenn'))c.ps.push(part('pear',4,-.5,-.85));if(q.up.includes('kam')&&!q.up.includes('segel'))c.ps.push(part('sail',2,-.1,-.95));if(q.up.includes('horn'))c.ps.push(part('horn',4,-.3,-.9));if(q.up.includes('lampa'))c.ps.push(part('ant',4,-.1,-.95));if(q.up.includes('fena'))c.ps.push(part('fin',q.up.includes('tagg')?1:2,-.2,-.9,1.2));
- $('lh').textContent='Upp på land!';$('lp').textContent='Groddjurens släktingar blev kräldjur, fåglar och däggdjur, och människor! Hur ska ditt djur bli?';$('lok').textContent='Bygg djuret!';
- topC2=[a,b];line(5,c);S.soup=null;tgt=null;keys={};hist=[];pl=null;if(S.list.length>=30)S.list.pop();setCr(c);thumb($('lc'),c,240,180);$('land').hidden=false;snd(300,1400)}
-$('lok').onclick=()=>{$('land').hidden=true;go(S.soup?'cell':'build')};$('skip').onclick=()=>{const b=$('skip');if(b.dataset.s){delete b.dataset.s;b.textContent='Hoppa över';next();return}b.dataset.s=1;b.textContent='Säkert?';setTimeout(()=>{delete b.dataset.s;b.textContent='Hoppa över'},2500)};
+ if(q.up.includes('sol'))c.pat='stars';
+ if(q.up.includes('lob'))c.ps.push(part('fin',3,.1,.5,.85));
+ if(q.up.includes('gissel')||q.up.includes('roder'))c.ps.unshift(part('tail',0,-.9,-.3,1.1));if(q.up.includes('tagg'))c.ps.push(part('spike',2,0,-.95));if(q.up.includes('skal')||q.up.includes('platta'))c.ps.push(part('shell',1,.1,-.95,.8));if(q.up.includes('segel'))c.ps.push(part('sail',2,.1,-.95));if(q.up.includes('cil')&&!q.up.includes('platta')&&!q.up.includes('skal')&&!q.up.includes('segel'))c.ps.push(part('fur',1,0,-.9,.8));if(q.up.includes('mage')||q.up.includes('gap'))c.sp[2].r+=14;if(q.up.includes('klor')&&!q.up.includes('tagg'))c.ps.push(part('spike',0,-.1,-.95));if(q.up.includes('hoppb')||!q.up.includes('simh'))for(const p of c.ps)if(p.t==='web')p.t=q.up.includes('hoppb')?'frog':'paw';if(q.up.includes('gift'))c.pat='dots';if(q.up.includes('glans'))c.pat='stars';if(q.up.includes('antenn'))c.ps.push(part('pear',4,-.5,-.85));if(q.up.includes('kam')&&!q.up.includes('segel'))c.ps.push(part('sail',2,-.1,-.95));if(q.up.includes('horn'))c.ps.push(part('horn',4,-.3,-.9));if(q.up.includes('lampa'))c.ps.push(part('ant',4,-.1,-.95));if(q.up.includes('fena'))c.ps.push(part('fin',q.up.includes('tagg')?1:2,-.2,-.9,1.2));
+ $('lh').textContent='Upp på land!';$('lp').textContent='Groddjur, fåglar och människor har en gemensam släkting långt tillbaka. Nu börjar fantasin! Hur ska ditt djur bli?';$('lok').textContent='Bygg djuret!';
+ topC2=[a,b];line(SQ.length,c);S.soup=null;tgt=null;keys={};hist=[];pl=null;if(S.list.length>=30)S.list.pop();setCr(c);thumb($('lc'),c,240,180);$('land').hidden=false;snd(300,1400)}
+$('lok').onclick=()=>{$('land').hidden=true;go(S.soup?'cell':'build')};
+let skipTimer;
+function resetSkip(){
+ clearTimeout(skipTimer);skipTimer=null;$('skip').textContent='Hoppa över'
+}
+$('skip').onclick=()=>{
+ if(skipTimer){resetSkip();next();return}
+ $('skip').textContent='Säkert?';skipTimer=setTimeout(resetSkip,2500)
+};
 function cellStep(dt){if(!S.soup)return;const v=view(),R=cR(),U=S.soup.up,z=zf();cz+=(ZO[S.soup.lv]-cz)*Math.min(1,dt*2);
  let x=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),y=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
  if(tgt){if(tgt.held){tgt.x=ce.x+(tgt.sx-W/2)/z;tgt.y=camY(v)+(tgt.sy-H/2)/z}x=tgt.x-ce.x;y=tgt.y-ce.y;const l=Math.hypot(x,y);if(l<12){x=y=0;if(!tgt.held)tgt=null}else{const k=Math.min(1,l/(R*1.5))/l;x*=k;y*=k}}
  const sp=(240+95*ef('fast'))*(ce.pu&&ce.pu.k==='turbo'?1.75:1)*cz,tu=ef('turn'),ac2=Math.min(1,dt*(tu>=1?7:tu?4.5:3.2));ce.vx+=(x*sp-ce.vx)*ac2;ce.vy+=(y*sp-ce.vy)*ac2;ce.x+=ce.vx*dt;ce.y+=ce.vy*dt;if(deep())ce.y=clamp(ce.y,-DEEP+R*.7,DEEP-R*.6);
  const l=Math.hypot(ce.vx,ce.vy);if(l>25){ce.dx+=(ce.vx/l-ce.dx)*Math.min(1,dt*6);ce.dy+=(ce.vy/l-ce.dy)*Math.min(1,dt*6)}
+ findStep(dt,v,R);
  if(ce.pu&&(ce.pu.t-=dt)<=0){ce.pu=null;snd(600,300)}
  if(!ce.star&&!ce.pu&&(ce.sw-=dt)<=0){ce.star={k:pick(['turbo','jatte','magnet'])};edge(ce.star,v)}
  if(ce.star){const q=ce.star,d=Math.hypot(q.x-ce.x,q.y-ce.y)||1;q.x+=(ce.x-q.x)/d*(d>v[1]*.35?95:22)*cz*dt;q.y+=(ce.y-q.y)/d*(d>v[1]*.35?95:22)*cz*dt;if(d<R+24*cz){ce.pu={k:q.k,t:q.k==='jatte'?8:10};ce.star=null;ce.sw=20+Math.random()*12;puff(q.x,q.y,'#ffe14a',26);snd(500,1600);say({turbo:'Turbo! Nu går det undan!',jatte:'Jättekraft! Nu kan du äta de stora!',magnet:'Magnet! All mat kommer till dig!'}[q.k])}}
@@ -506,7 +623,7 @@ function cellStep(dt){if(!S.soup)return;const v=view(),R=cR(),U=S.soup.up,z=zf()
    else if(ce.pu&&ce.pu.k==='jatte'){eatC(q.c,q.x,q.y,5);if(!S.soup||!$('land').hidden)return;other(q,q.k,v);if(!$('pick').hidden)return}
    else if(!ce.hurt){q.off=2.5;ce.hurt=2.4;ce.vx=dx/d*420*cz;ce.vy=dy/d*420*cz;snd(200,110);tgt=null;if(shi>=1)puff(q.x,q.y,'#ffffff',8);else{const k=Math.min(shi?1:2,S.soup.n);S.soup.n-=k;puff(ce.x,ce.y,ce.col,10);cbar();say('Oj! Akta dig för de stora.')}}}}
  ce.col=topC()[0];for(const p of fx){p.x+=p.vx*dt*cz;p.y+=p.vy*dt*cz;p.vx*=.96;p.vy*=.96;p.l-=dt*1.3}fx=fx.filter(p=>p.l>0)}
-const mates=()=>{const n=Math.min(3,S.soup.up.reduce((n,u)=>n+(u==='stim'?2:EF.mate.includes(u)?1:0),0)),R=cR();return Array.from({length:n},(_,i)=>{const a=time*.9+i*T/n;return[ce.x+Math.cos(a)*R*2.7,ce.y+Math.sin(a)*R*2.1,a]})};
+const mates=()=>{const n=Math.min(3,S.soup.up.reduce((n,u)=>n+(u==='stim'?2:EF.mate.includes(u)?1:0),0))+(S.soup.finds===3?1:0),R=cR();return Array.from({length:n},(_,i)=>{const a=time*.9+i*T/n;return[ce.x+Math.cos(a)*R*2.7,ce.y+Math.sin(a)*R*2.1,a]})};
 function jellyD(c,R,a,b,up,dx,dy,o){const t=calm?0:o.t,k=R/50*(up.includes('hatt')?1.12:1),p=Math.sin(t*4)*.07;c.save();c.scale(k,k);c.rotate(clamp(dx*.35,-.35,.35)*(dy<-.7?.4:1));
  if(['glod','lys'].some(x=>up.includes(x)))E(c,0,0,78+Math.sin(t*3)*4,74,shade(b,.4)+'44');
  const n=7,l=up.includes('trad')?92:56;c.lineCap='round';for(let i=0;i<n;i++){const x=-36+i*12;c.strokeStyle=i%2?shade(a,-.1):b;c.lineWidth=i%2?6:8;c.beginPath();c.moveTo(x,10);for(let j=1;j<=6;j++)c.lineTo(x+Math.sin(t*3.4-j*.8+i)*j*1.6-dx*j*4,10+l*j/6*(i%2?1:.78));c.stroke();if(up.includes('brann'))E(c,x+Math.sin(t*3.4-4.8+i)*9.6-dx*24,10+l*(i%2?1:.78),6,6,'#ffe14a')}
@@ -536,7 +653,7 @@ function fishD(c,R,a,b,up,dx,dy,o){const t=calm?0:o.t,k=R/50,w=Math.sin(t*7)*.22
  const bd='M-54 0C-40 -36 6 -48 40 -28Q62 -12 60 4Q56 24 30 32C0 42 -36 30 -54 0Z';P(c,bd,a);c.save();c.clip(pa(bd));E(c,4,38,66,24,shade(b,.35));for(const x of[-30,-10,10]){c.fillStyle=dk;c.beginPath();c.ellipse(x,-24,4.5,20,.15,0,T);c.fill()}if(up.includes('skal')){P(c,'M-48 0Q-40 -44 6 -46Q18 -20 8 -4Q-20 2 -48 0Z','#8a6a4c');for(const x of[-34,-17,0])P(c,`M${x-7} -6L${x-5} -24L${x+6} -26L${x+7} -6Z`,'#b08c66')}if(up.includes('prick'))for(const[x,y]of[[-34,4],[-18,12],[0,15],[18,17]]){E(c,x,y,7,7,'#fff3a066');E(c,x,y,3.6,3.6,'#ffef6b')}E(c,8,-33,20,5,'#ffffff55');c.restore();
  c.save();c.translate(-2,8);c.rotate(.3+Math.sin(t*5)*.25);P(c,'M8 -7Q-14 -10 -30 8Q-14 18 8 8Z',b);c.restore();
  c.save();c.translate(33,-9);eye(c,{...o,a},15);if(up.includes('oga'))for(const[x,y]of[[-22,-8],[-4,-22]]){c.save();c.translate(x,y);eye(c,{...o,a},8);c.restore()}c.restore();c.save();c.translate(44,13);if(up.includes('kaft'))c.scale(1.5,1.5);if(up.includes('mun')){E(c,8,2,10,o.eat?13:9,dk);E(c,9,2,6,o.eat?9:5,'#7a1f2e')}else{c.scale(.55,.55);(o.bad||up.includes('kaft')?D.fang:D.smile).d(c,o)}c.restore();c.restore()}
-function seaB(c,z,v,cy,md){const gd=c.createLinearGradient(0,0,0,H),u=(cy+DEEP)/(2*DEEP),mix=(p,q,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(p.substr(i,2),16)*(1-f)+parseInt(q.substr(i,2),16)*f).toString(16).padStart(2,'0')).join('');gd.addColorStop(0,mix('#5fd3dc','#1673a8',u));gd.addColorStop(1,mix('#1c86b8','#0b3a6b',u));c.fillStyle=gd;c.fillRect(0,0,W,H);
+function seaB(c,z,v,cy,md){const gd=c.createLinearGradient(0,0,0,H),u=(cy+DEEP)/(2*DEEP),mix=(p,q,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(p.substr(i,2),16)*(1-f)+parseInt(q.substr(i,2),16)*f).toString(16).padStart(2,'0')).join('');gd.addColorStop(0,S.soup?.st===1.5?'#97dbaf':mix('#5fd3dc','#1673a8',u));gd.addColorStop(1,S.soup?.st===1.5?'#166764':mix('#1c86b8','#0b3a6b',u));c.fillStyle=gd;c.fillRect(0,0,W,H);
  c.fillStyle='rgba(255,255,255,'+.1*(1-u*.7)+')';for(let i=0;i<5;i++){const x=md(i*W*.33-ce.x*.15*z,W*1.6)-W*.2,w=W*(.06+i%3*.03);c.beginPath();c.moveTo(x,0);c.lineTo(x+w,0);c.lineTo(x-H*.35+w*2,H);c.lineTo(x-H*.35-w,H);c.fill()}
  const Y=y=>(y-cy)*z+H/2;for(const[p,h,col]of[[.35,330,'#12659666'],[.6,190,'#0f527fcc']]){const b=Y(DEEP);if(b-h*z*1.5>H)continue;c.fillStyle=col;c.beginPath();c.moveTo(0,H+9);for(let x=0;x<=W+12;x+=12){const q=x/z+ce.x*p;c.lineTo(x,b-h*z-Math.sin(q/330)*h*.35*z-Math.sin(q/121)*h*.12*z)}c.lineTo(W+12,H+9);c.fill()}
  for(let i=0;i<16;i++){const x=md(i*211-ce.x*.6*z,W+60)-30,y=md(i*i*47-cy*.6*z-time*(calm?0:16+i),H+60)-30;c.strokeStyle='#ffffff55';c.lineWidth=2;c.beginPath();c.arc(x,y,3+i%4*2,0,T);c.stroke()}
@@ -580,15 +697,16 @@ function amphD(c,R,a,b,up,dx,dy,o){const t=calm?0:o.t,k=R/50,dk=shade(a,-.16),U=
  if(U('tagg')||U('horn'))for(const m of[-1,1])P(c,`M20 ${m*27}L8 ${m*42}L34 ${m*29}Z`,b);
  for(const m of[-1,1]){c.save();c.translate(27,m*21);E(c,0,0,18,18,dk);(o.bad?D.arg:D.eye).d(c,{...o,a,c:o.bad?'#ff5a48':undefined});c.restore()}
  if(o.eat&&U('tung')){L(c,'M54 0H92','#ff7f93',9);E(c,94,0,9,9,'#ff7f93')}else if(U('tung'))L(c,'M54 0H66','#ff7f93',8);if(o.eat||U('gap'))E(c,53,0,U('gap')?10:7,U('gap')?17:11,'#7a1f2e');else L(c,'M50 -13Q58 0 50 13',INK,4);c.restore()}
-function cellW(){const c=g,z=zf(),v=view(),sea=S.soup?S.soup.st:1,cy=camY(v),drw=DR(sea),osm=sea===.5?cellD:drw;if(sea===.75||sea===2)flatB(c,sea);else if(sea){seaB(c,z,v,cy,(a,b)=>((a%b)+b)%b)}else{const gd=c.createRadialGradient(W*.4,H*.3,10,W*.5,H*.5,Math.max(W,H)*.8);gd.addColorStop(0,'#2a9d8a');gd.addColorStop(1,'#0a4552');c.fillStyle=gd;c.fillRect(0,0,W,H);
+function cellW(){const c=g,z=zf(),v=view(),sea=S.soup?S.soup.st:1,cy=camY(v),drw=DR(sea),osm=sea===.5?cellD:drw;if(sea===.75||sea===2)flatB(c,sea);else if(sea&&sea!==.25){seaB(c,z,v,cy,(a,b)=>((a%b)+b)%b)}else{const gd=c.createRadialGradient(W*.4,H*.3,10,W*.5,H*.5,Math.max(W,H)*.8);gd.addColorStop(0,sea?'#7064ae':'#2a9d8a');gd.addColorStop(1,sea?'#282858':'#0a4552');c.fillStyle=gd;c.fillRect(0,0,W,H);
  const md=(a,b)=>((a%b)+b)%b;for(const[p,n,m,f]of[[.2,7,120,'#ffffff0b'],[.45,12,46,'#ffe08a14'],[.7,18,9,'#ffffff2e']])for(let i=0;i<n;i++){const x=md(i*331.7-ce.x*p*z,W+300)-150,y=md(i*217.3+i*i*31-ce.y*p*z-time*(calm?0:6),H+300)-150;E(c,x,y,m*(1+i%3*.35),m*(1+i%3*.3),f)}}
- c.save();c.translate(W/2,H/2);c.scale(z,z);c.translate(-ce.x,-cy);const F=9*cz;if(sea===.75||sea===2)flatF(c,v,sea);else if(sea)seaF(c,v);
+ c.save();c.translate(W/2,H/2);c.scale(z,z);c.translate(-ce.x,-cy);const F=9*cz;if(sea===.75||sea===2)flatF(c,v,sea);else if(sea&&sea!==.25)seaF(c,v);
  for(const q of ce.f)if(sea===1){c.save();c.translate(q.x,q.y);c.scale(F/9*(q.p>3?-1:1),F/9);c.rotate(Math.sin(time*3+q.p)*.2);L(c,'M-13 8Q-12 -9 4 -7Q12 -5 12 2M8 -6L18 -14M-4 -3L-4 6M2 -3L3 6',q.c,6);E(c,8,-4,2.4,2.4,INK);c.restore()}else if(sea===2){const w=calm?.5:Math.abs(Math.sin(time*22+q.p));E(c,q.x-F*.5,q.y-F*(.5+w*.5),F*.75,F*.5,'#ffffffcc');E(c,q.x+F*.6,q.y-F*(.5+w*.5),F*.75,F*.5,'#ffffffcc');E(c,q.x,q.y,F*1.15,F*.8,INK);E(c,q.x-F*.15,q.y,F*.85,F*.6,q.c)}else{if(sea===.75)E(c,q.x,q.y,F*1.3,F*1.3,'#5a3a2a');E(c,q.x,q.y,F*1.5,F*1.5,q.c+'44');E(c,q.x,q.y,F,F,q.c);E(c,q.x-F*.3,q.y-F*.35,F*.3,F*.25,'#ffffffbb')}
+ drawFind(c);
  if(ce.star){const q=ce.star,w=cz;c.save();c.translate(q.x,q.y);c.scale(w,w);E(c,0,0,34+Math.sin(time*5)*3,34+Math.sin(time*5)*3,'#fff3a055');E(c,0,0,25,25,'#ffffff66');c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(0,0,25,0,T);c.stroke();c.rotate(Math.sin(time*2)*.3);P(c,STAR,{turbo:'#ff8a2e',jatte:'#e8407a',magnet:'#8b5be0'}[q.k]);c.restore()}
  if(ce.pu&&S.soup){const R=cR()*1.5;c.strokeStyle={turbo:'#ff8a2e',jatte:'#ff6b9a',magnet:'#a98bf0'}[ce.pu.k];c.lineWidth=6*cz;c.lineCap='round';c.beginPath();c.arc(ce.x,ce.y,R,-T/4,-T/4+T*clamp(ce.pu.t/(ce.pu.k==='jatte'?8:10),0,1));c.stroke()}
  for(const q of ce.o){c.save();c.translate(q.x,q.y);const d=Math.hypot(ce.x-q.x,ce.y-q.y);(q.k>1?(sea===.75?critD:drw):osm)(c,q.r,shade(q.c,-.12),q.k>1?'#46566b':'#fff6d8',q.k>1?({0:['tagg'],1:['fena'],.75:['klor'],2:['gift']}[sea||0]||[]):[],Math.cos(q.a),Math.sin(q.a),{t:time+q.p,blink:(time+q.p)%4<.13,bad:q.k>1,g:q.k>1?1:0,eat:q.k>1&&d<q.r*2.4});c.restore()}
  if(S.soup)for(const m of mates()){c.save();c.translate(m[0],m[1]);drw(c,cR()*.42,topC()[1],topC()[0],[],-Math.sin(m[2]),Math.cos(m[2])*.6,{t:time+m[2],blink:false});c.restore()}
- if(S.soup){c.save();c.translate(ce.x,ce.y);if(ce.hurt&&!calm)c.globalAlpha=.65+Math.sin(time*22)*.3;drw(c,cR(),ce.col,topC()[1],S.soup.up,ce.dx,ce.dy,{t:time,blink:time%3.7<.13,eat:ce.eat>0,g:(S.soup.lv+1)/6,legs:sea===1&&S.soup.lv>3});c.restore()}
+ if(S.soup){c.save();c.translate(ce.x,ce.y);if(ce.hurt&&!calm)c.globalAlpha=.65+Math.sin(time*22)*.3;drw(c,cR(),ce.col,topC()[1],S.soup.up,ce.dx,ce.dy,{t:time,blink:time%3.7<.13,eat:ce.eat>0,g:(S.soup.lv+1)/6,legs:false});c.restore()}
  for(const p of fx){c.globalAlpha=clamp(p.l,0,1);E(c,p.x,p.y,(6*p.l+2)*cz,(6*p.l+2)*cz,p.c)}c.globalAlpha=1;c.restore()}
 // Styrning. Ingen nypzoom: iOS bryr sig inte om viewport-taggen.
 for(const x of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(x,e=>e.preventDefault(),{passive:false});
@@ -618,7 +736,7 @@ $('mine').onclick=()=>{list();$('dList').hidden=false};
 $('nyt').onclick=()=>{if(S.list.length>=30){$('nyt').textContent='Fullt! Ta bort ett djur först';return}$('dList').hidden=true;S.soup=soupNew();save();go('cell')};
 function resize(){const r=$('stage').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);tools()}
 const ro=new ResizeObserver(resize);ro.observe($('stage'));
-let last=0;function loop(n){const dt=Math.min(.04,(n-last)/1000||0);last=n;time+=dt;const idle=!$('dP').hidden;if(toastT>0&&(toastT-=dt)<=0)$('toast').hidden=true;if(W&&H&&!idle){if(mode==='play'){if($('newP').hidden&&$('dW').hidden)step(dt);world()}else if(mode==='bo')boD(dt);else if(mode==='cell'){if($('pick').hidden&&$('land').hidden)cellStep(dt);cellW()}else build()}if(Object.keys(cache).length>1500)for(const k in cache)delete cache[k];requestAnimationFrame(loop)}
+let last=0;function loop(n){const dt=Math.min(.04,(n-last)/1000||0);last=n;time+=dt;const idle=!$('dP').hidden;if(toastT>0&&(toastT-=dt)<=0)$('toast').hidden=true;if(W&&H&&!idle){if(mode==='play'){if($('newP').hidden&&$('dW').hidden)step(dt);world()}else if(mode==='bo')boD(dt);else if(mode==='cell'){if($('guide').hidden&&$('pick').hidden&&$('land').hidden)cellStep(dt);cellW()}else build()}if(Object.keys(cache).length>1500)for(const k in cache)delete cache[k];requestAnimationFrame(loop)}
 // Spelare
 let pEdit=false,pId=null;
 const genS=n=>/[sxz]$/i.test(n)?n:n+'s';

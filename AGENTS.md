@@ -26,7 +26,8 @@ Lägen (`mode`, byts med `go()`): `cell` (alla evolutionsstadier), `build`, `pla
 | Egenskaper | `SX` (namn, färg, symbol) och `stats()` (0–10) |
 | Superkrafter | `PW` och `power()` |
 | Världar | `WS`, äggens krav i `need`, ledtrådar i `HINT`, villkor i `can()`/`okPart()`, miljö i `deco()` |
-| Evolutionsstadier | Ordning `SQ` = 0 cell, .5 manet, .75 urmask, 1 fisk, 2 groddjur. Texter `INF`, mat per steg `NEZ`, val `UP`/`UM`/`UB`/`UF`/`UA`, effekter `EF` och `ef()`, ritning `DR` |
+| Evolutionsstadier | Ordning `SQ` = 0 cell, .25 cellflock, .5 manet, .75 urmask, 1 fisk, 1.5 grundvik, 2 groddjur. Texter `INF`, mat per steg `NEZ`, val `UP`/`colonyParts`/`UM`/`UB`/`UF`/`shoalParts`/`UA`, effekter `EF` och `ef()`, ritning `DR` |
+| Fynd | `trails`, `placeFind`, `findStep`, `drawFind` och `mates` |
 | Från sump till land | `land()` översätter valen till riktiga delar |
 | Arv | `child()`, `grow()` (unge och vuxen) |
 | Spelare | `playAs()`, `pShow()`, `wipe()` |
@@ -46,7 +47,7 @@ Lägg till i `WS` och rita miljön i `deco()`. Uppdatera summorna `/15` i `hud()
 - `knasdjur` (spelare med id `1`) och `knasdjur-<id>`: `{list, cur, un, eggs, pals, snd, soup}`
 - `knasdjur-bak-<id>`: säkerhetskopia från "Börja om från början"
 - Ett djur: `{id, name, a, b, pat, sp: fem noder {x,y,r}, ps: delar {t,i,dx,dy,s,a,c}, fam, ung}`
-- `soup`: pågående evolution, `{st, lv, n, pk, ts, up}`
+- `soup`: pågående evolution, `{st, lv, n, pk, ts, up, finds}`. Saknat `finds` betyder noll fynd i aktuellt steg.
 
 `resetDue()` är en engångsnollställning för en spelare, styrd av flaggan `r1`. Den gör inget mer när den körts en gång.
 
@@ -56,6 +57,7 @@ Lägg till i `WS` och rita miljön i `deco()`. Uppdatera summorna `/15` i `hud()
 pip install playwright && playwright install chromium
 cd tests
 python3 stadier.py   # övergångarna mellan evolutionsstadierna
+python3 fynd.py      # uppdrag, hjälpare, val och sparade fynd
 python3 varldar.py   # alla ägg går att få med rätt del, och bara då; superkrafter
 python3 boet.py      # ägg, arv, uppväxt
 python3 spelare.py   # flera spelare, börja om, hämta tillbaka

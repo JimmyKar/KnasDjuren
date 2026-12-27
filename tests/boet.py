@@ -4,7 +4,7 @@ with P() as p:
     b=p.chromium.launch();er=[]
     for w,h,n in((1080,760,'h'),(390,760,'k')):
         g=b.new_page(viewport={'width':w,'height':h});g.on('pageerror',lambda e:er.append(str(e)));g.route('**/fonts.g*/**',lambda r:r.abort());g.set_default_timeout(5000)
-        (g.goto(URL),g.evaluate("players=[{id:'1',name:'T',ok:1}];saveP();playAs('1')"));[(g.click('#skip'),g.click('#skip'),g.click('#lok')) for _ in range(5)]
+        (g.goto(URL),g.evaluate("players=[{id:'1',name:'T',ok:1}];saveP();playAs('1')"));[(g.click('#skip'),g.click('#skip'),g.click('#lok')) for _ in range(g.evaluate("SQ.length"))]
         g.evaluate("setCr({id:'z',name:'Draki',a:'#e8353f',b:'#ffd9a8',pat:'scale',sp:copy(BODY[2][1]),ps:[part('drak',2,-.2,-.9),part('club',0,-.9,-.3),part('spid',1,0,.6),part('wheel',3,-.2,.6),part('hjart',4,.1,-.2,1.2),part('drake',4,.5,.4),part('hat',4,0,-.95)]});S.pals=['0-0','3-1','1-2'];")
         k=[0]
         def shot():
