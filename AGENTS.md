@@ -35,6 +35,7 @@ Lägen (`mode`, byts med `go()`): `cell` (alla evolutionsstadier), `build`, `pla
 | Årstider | Bara Ängen (`wi===0`). `AR` (färger och texter), `season()`, `seasonStep()`, `vinWin()`. Tre sätt i `VIN`: `pals` (Värme 3), `flytt` (Flyga 3), `ide` (sex frukter på hösten). `season()` ändrar färgerna i `WS[0]` |
 | Släktträd | `tree()` |
 | Arv | `child()`, `grow()` (unge och vuxen) |
+| Startskärm och meny | `pShow()` väljer spelare, `oppna()` laddar och visar `hem()`, `resa()` fortsätter, `nytt()` frågar innan `S.soup` ersätts. `S.soup` kan alltså finnas även i läge `build` och `play`. Ersätt den aldrig utan att gå via `nytt()` |
 | Spelare | `playAs()`, `pShow()`, `restartProfile()` |
 
 ### Lägga till en del
@@ -100,6 +101,7 @@ python3 boet.py      # ägg, arv, uppväxt
 python3 sparskydd.py # trasiga sparningar, skrivfel, Boet och tillväxt per djur
 python3 flytt.py     # från Safari till hemskärmsappen med alla spelare
 python3 lasning.py   # uppläsning med låtsasröst
+python3 meny.py      # startskärm, fortsätt, nytt djur och resa som ligger kvar
 python3 spelare.py   # flera spelare, börja om, hämta tillbaka
 python3 speltid.py   # hur lång tid stadierna tar (snabb spelare och barn)
 ```

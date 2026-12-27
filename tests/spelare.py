@@ -10,16 +10,16 @@ with P() as p:
       localStorage['knasdjur-sp']=JSON.stringify(v)}"""
     # två spelare har skilda djur
     g = ny(); g.evaluate(spara, [{'id': '1', 'name': 'Alfa', 'ok': 1}, {'id': '9', 'name': 'Beata'}]); g.reload()
-    g.click('#pg button >> nth=1'); assert g.input_value('#name') == 'DjurBeata'
+    g.click('#pg button >> nth=1'); g.click('#hF'); assert g.input_value('#name') == 'DjurBeata'
     # börja om, och hämta tillbaka
-    g.click('#topB .byt'); g.click('#pe'); g.click('#pg button >> nth=1'); g.click('#pz'); g.click('#pz'); g.wait_for_timeout(200)
+    g.click('#topB .byt'); g.click('#hB'); g.click('#vux'); g.click('#pe'); g.click('#pg button >> nth=1'); g.click('#pz'); g.click('#pz'); g.wait_for_timeout(200)
     assert g.inner_text('#ct') == 'Ursörjan'
-    g.click('#cellB .byt'); g.click('#pe'); g.click('#pg button >> nth=1'); g.click('#pb'); g.click('#applyGame'); g.wait_for_timeout(200)
+    g.click('#cellB .byt'); g.click('#hB'); g.click('#vux'); g.click('#pe'); g.click('#pg button >> nth=1'); g.click('#pb'); g.click('#applyGame'); g.wait_for_timeout(200)
     assert g.input_value('#name') == 'DjurBeata'
-    g.reload(); g.click('#pg button >> nth=0'); assert g.input_value('#name') == 'DjurAlfa'
+    g.reload(); g.click('#pg button >> nth=0'); g.click('#hF'); assert g.input_value('#name') == 'DjurAlfa'
     # sparfil utan bekräftad ägare: frågan flyttar djuren till rätt spelare
     g = ny(); g.evaluate(spara, [{'id': '1', 'name': 'Beata'}]); g.reload(); g.click('#wn'); g.fill('#pn', 'Alfa'); g.click('#po'); g.wait_for_timeout(200)
     assert g.inner_text('#ct') == 'Ursörjan' and g.evaluate("players.find(p=>p.id==='1').name") == 'Alfa'
-    g.click('#cellB .byt'); g.click('#fs'); g.wait_for_timeout(300); assert g.evaluate('!!document.fullscreenElement')
+    g.click('#cellB .byt'); g.click('#hB'); g.click('#vux'); g.click('#fs'); g.wait_for_timeout(300); assert g.evaluate('!!document.fullscreenElement')
     assert not er, er
     print('spelare ok')

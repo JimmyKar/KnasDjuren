@@ -6,11 +6,21 @@ Ett svenskt varelsespel för barn (cirka 6–9 år), gjort för iPad. Man börja
 
 ### Spela utan adressfält på iPad
 
-Öppna spelarvalet i Safari och tryck på **Ta bort adressfältet**. Följ de fyra stegen och starta sedan alltid från den nya ikonen. Alla spelare och djur följer med. Syns de inte trycker du på **Hämta mina djur** i den nya appen. Originalen i Safari finns kvar.
+Öppna **För vuxna** under spelarna i Safari och tryck på **Ta bort adressfältet**. Följ de fyra stegen och starta sedan alltid från den nya ikonen. Alla spelare och djur följer med. Syns de inte trycker du på **Hämta mina djur** i den nya appen. Originalen i Safari finns kvar.
 
 ### Högläsning
 
 Tryck på **högtalaren** så läser spelet upp det som syns. Tryck sedan på **Läs allt** för att allt ska läsas av sig självt. Inställningen gäller bara den spelaren.
+
+## Starta och fortsätta
+
+Tryck på din bild på startskärmen. I menyn väljer du:
+
+- **Fortsätt:** resan eller djuret du höll på med.
+- **Nytt djur:** börja i ursörjan, eller vid förgreningen om du har varit där.
+- **Mina djur:** ta fram ett färdigt djur.
+
+Menyn finns alltid under ditt namn (☰). En påbörjad resa ligger kvar när du leker med dina andra djur. Spelet frågar innan en resa byts ut mot en ny.
 
 ## Från cell till land
 
@@ -152,10 +162,10 @@ Varje spelares djur, val, fynd och quizbelöningar sparas lokalt i webbläsaren 
 
 ### Spara en kopia och flytta ett spel
 
-Öppna spelarvalet genom att trycka på ditt namn. Välj **Ändra spelare → spelarens namn → Sparfiler**.
+Tryck på ditt namn och **Byt spelare**. Välj **För vuxna → Ändra spelare → spelarens namn → Sparfiler**.
 
 - **Exportera spel** laddar ned en JSON-fil med den spelarens djur, ägg, vänner, evolution, quiz och belöningar. Filen kan innehålla namn på djur och deras föräldrar. Förvara den privat.
-- **Importera ny spelare** finns i spelarvalet när det finns en ledig plats, även första gången spelet öppnas. Välj fil, kontrollera innehållet, skriv ett namn och tryck på **Skapa spelare**.
+- **Importera ny spelare** finns under **För vuxna** i spelarvalet när det finns en ledig plats, även första gången spelet öppnas. Välj fil, kontrollera innehållet, skriv ett namn och tryck på **Skapa spelare**.
 - **Importera från fil** under Sparfiler ersätter en befintlig profils spel först när du bekräftar. Kontrollera profilnamn, antal djur och framsteg innan du trycker på **Ja, ersätt spelet**. Du kan avbryta förhandsvisningen.
 - **Visa automatisk kopia** visar den tidigare sparningen, om en finns. Kopian uppdateras när du spelar, normalt högst en gång i minuten under samma spelsession och även när du tar bort ett djur. En ny kopia ersätter den förra.
 - **Hämta tillbaka** under Ändra spelare visar en separat kopia från **Börja om från början**. Du får se vad du hämtar innan du bestämmer dig.

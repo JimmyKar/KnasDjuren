@@ -16,9 +16,9 @@ with P() as p:
         g.click('#pk button >> nth=0');g.wait_for_timeout(100);sagt()
         g.evaluate("S.soup.st=2;next()");g.wait_for_timeout(300);t=sagt();assert 'Upp på land' in t,t
         g.click('#lok');g.wait_for_timeout(300);sagt();g.click('#items button >> nth=0');t=sagt();assert t=='Rund: Syn plus 2',t
-        g.click('#talk');assert 'Det här är' in sagt();g.wait_for_timeout(700);g.screenshot(path=f'/tmp/las{w}c.png')
+        g.wait_for_function("!$('talk').classList.contains('on')");g.click('#talk');assert 'Det här är' in sagt();g.wait_for_timeout(700);g.screenshot(path=f'/tmp/las{w}c.png')
         g.click('#labOpen');g.wait_for_timeout(500);assert 'Knopp' in sagt();g.click('#leaveQ')
-        g.click('#topB .byt');g.click('#pg button >> nth=1');g.fill('#pn','Beata');g.click('#po');g.wait_for_timeout(300);sagt();g.evaluate("say('Hej')");assert sagt()=='','ny spelare ska ha uppläsning av'
-        g.reload();g.click('#pg button >> nth=0');g.wait_for_timeout(200);assert g.evaluate('S.read') is True
+        g.click('#topB .byt');g.wait_for_timeout(300);t=sagt();assert 'Fortsätt' in t and 'Nytt djur' in t and 'Mina djur' in t,t;g.click('#hB');g.click('#pg button >> nth=1');g.fill('#pn','Beata');g.click('#po');g.wait_for_timeout(300);sagt();g.evaluate("say('Hej')");assert sagt()=='','ny spelare ska ha uppläsning av'
+        g.reload();g.click('#pg button >> nth=0');g.click('#hF');g.wait_for_timeout(200);assert g.evaluate('S.read') is True
     assert not er,er
     print('Uppläsning OK')

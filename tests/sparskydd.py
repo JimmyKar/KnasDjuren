@@ -16,7 +16,7 @@ with sync_playwright() as p:
     for bad in ('{', '{"list":[{"id":"d1"}]}', '{"list":[]}'):
         g.evaluate("s=>localStorage.knasdjur=s", bad)
         g.reload()
-        g.locator('#pg button').first.tap()
+        g.locator('#pg button').first.tap();g.is_visible('#hF') and g.tap('#hF')
         assert g.is_visible('#saveBox')
         assert g.evaluate('localStorage.knasdjur') == bad
         assert g.evaluate("localStorage[bk('1')]") == original
@@ -24,7 +24,7 @@ with sync_playwright() as p:
         assert g.is_visible('#pg')
     g.evaluate("s=>localStorage.knasdjur=s", original)
     g.reload()
-    g.locator('#pg button').first.tap()
+    g.locator('#pg button').first.tap();g.is_visible('#hF') and g.tap('#hF')
     assert g.locator('#topB .byt').bounding_box()['width'] >= 44
 
     # Simulera full lagring och kontrollera att den väntande ändringen sparas.

@@ -46,13 +46,17 @@ with sync_playwright() as p:
     g.route(URL,lambda route:route.fulfill(body=modified,content_type="text/html; charset=utf-8"))
     g.reload()
     g.locator('#pg button').first.tap()
+    if g.is_visible('#hF'): g.tap('#hF')
     g.tap('#labOpen')
     g.tap('#continueQuiz')
     assert g.inner_text('#pageQ h2')==expected
     g.tap('#leaveQ')
     g.tap('#topB .byt')
+    g.tap('#hB')
+    g.tap('#vux')
     g.tap('#pe')
     g.locator('#pg button').first.tap()
+    if g.is_visible('#hF'): g.tap('#hF')
     g.tap('#files')
     targets(g)
     with g.expect_download() as result:
