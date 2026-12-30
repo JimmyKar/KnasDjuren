@@ -35,7 +35,7 @@ Lägen (`mode`, byts med `go()`): `cell` (alla evolutionsstadier), `build`, `pla
 | Årstider | Bara Ängen (`wi===0`). `AR` (färger och texter), `season()`, `seasonStep()`, `vinWin()`. Tre sätt i `VIN`: `pals` (Värme 3), `flytt` (Flyga 3), `ide` (sex frukter på hösten). `season()` ändrar färgerna i `WS[0]` |
 | Släktträd | `tree()` |
 | Arv | `child()`, `grow()` (unge och vuxen) |
-| Startskärm och meny | `pShow()` väljer spelare, `oppna()` laddar och visar `hem()`, `resa()` fortsätter, `nytt()` frågar innan `S.soup` ersätts. `S.soup` kan alltså finnas även i läge `build` och `play`. Ersätt den aldrig utan att gå via `nytt()` |
+| Startskärm och meny | `pShow()` väljer spelare, `oppna()` laddar och visar `hem()`, `resa()` fortsätter, `nytt()` frågar innan `S.soup` ersätts. `S.soup` kan alltså finnas även i läge `build` och `play`. Ersätt den aldrig utan att gå via `nytt()`. Öppna val (`#pick`, `#dBr`) hör till resan: `hem()` stänger dem och `resa()` öppnar dem igen |
 | Spelare | `playAs()`, `pShow()`, `restartProfile()` |
 
 ### Lägga till en del

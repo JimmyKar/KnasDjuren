@@ -192,6 +192,7 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 .hv #hF{grid-row:span 2;background:var(--coral);color:#3a0d04;font-size:36px;min-height:320px}#hF canvas{width:260px;height:180px;max-width:100%;background:#fff8e6;border-radius:24px}.hv canvas{width:190px;height:84px}
 .hq{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-bottom:16px}.hq button{font-size:22px;min-height:64px;padding:12px 24px}
 @media(max-width:620px){#pg button{width:150px;height:165px;font-size:20px}#pg canvas{width:130px;height:96px}#pg .ny{width:110px;height:120px;font-size:16px}.hv{grid-template-columns:1fr 1fr}.hv #hF{grid-row:auto;grid-column:span 2;min-height:210px;font-size:30px}#hF canvas{height:130px;width:200px}.hv button{font-size:22px;min-height:130px}.hv canvas{width:130px;height:64px}}
+@media(max-height:480px){#dH h1{font-size:28px;margin:0 0 8px}.hv{grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-bottom:10px}.hv #hF{grid-row:auto;grid-column:auto;min-height:0;font-size:26px}.hv button{min-height:0;font-size:21px;padding:10px}.hv canvas{width:130px;height:64px}#hF canvas{width:150px;height:100px}}
 </style>
 <div class="dlg" id="dH" hidden><div role="dialog" aria-labelledby="hh"><h1 id="hh"></h1>
 <div id="h1v"><div class="hv"><button id="hF"><canvas id="hFc"></canvas><span>Fortsätt</span><small id="hFt"></small></button><button id="hN"><canvas id="hNc"></canvas><span>Nytt djur</span></button><button id="hM"><canvas id="hMc"></canvas><span>Mina djur</span></button></div><button id="hB">Byt spelare</button></div>
@@ -1184,6 +1185,8 @@ let last=0;function loop(n){requestAnimationFrame(loop);const dt=Math.min(.04,(n
 // En påbörjad resa (S.soup) ligger kvar medan barnet bygger eller leker med färdiga djur.
 function soupPic(c,so,w,h,k=1){c.save();c.translate(w/2,h/2);const co=Object.entries(so.ts).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);DR(so.st||0)(c,Math.min(w,h)*.3*k,co[0]||'#a5dccb',co[1]||'#ffc02e',so.up,1,0,{t:1,blink:false,g:(so.lv+1)/6});c.restore()}
 function hem(){
+ // Ett öppet val hör till resan. resa() tar fram det igen, så att det aldrig hamnar över ett annat djur.
+ $('pick').hidden=$('dBr').hidden=true;
  tgt=null;keys={};const p=players.find(p=>p.id===me),q=S.soup;$('hh').textContent='Hej '+(p?p.name:'')+'!';$('h1v').hidden=false;$('h2v').hidden=true;
  if(q)soupPic(fit($('hFc'),260,180),q,260,180);else thumb($('hFc'),cr,260,180);$('hFt').textContent=q?INF[q.st||0][2]:'Med '+cr.name;
  const e=fit($('hNc'),190,84);e.translate(95,48);eggS(e,34,'#8fd9b0','#ff7a59',0);
@@ -1191,7 +1194,7 @@ function hem(){
  $('dH').hidden=false;resize()
 }
 const hStang=()=>{$('dH').hidden=true;resize()};
-function resa(){hStang();if(!S.soup){if(mode!=='build')go('build');return}if(mode!=='cell'){go('cell');if(S.soup.fork)fork();else if(S.soup.lv>S.soup.pk)choose()}}
+function resa(){hStang();if(!S.soup){if(mode!=='build')go('build');return}if(mode!=='cell')go('cell');if(S.soup.fork)fork();else if(S.soup.lv>S.soup.pk)choose()}
 function fraga(text,val){$('dH').hidden=false;$('h1v').hidden=true;$('h2v').hidden=false;$('hq').textContent=text;const l=$('hql');l.textContent='';for(const [t,f,go2] of val){const b=document.createElement('button');b.textContent=t;if(go2)b.className='go';b.onclick=f;l.append(b)}resize()}
 function ursorja(){hStang();S.soup=soupNew();save();go('cell')}
 function vidGren(){hStang();const f=shuffle([...FC]);S.soup={...soupNew(),st:.75,lv:5,pk:5,ts:{[f[0]]:3,[f[1]]:1},fork:1};save();go('cell');fork()}

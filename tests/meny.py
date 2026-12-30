@@ -34,6 +34,25 @@ with P() as p:
         # fullt stall
         g.evaluate("S.soup=null;S.list=Array.from({length:30},(_,i)=>({...copy(START),id:'q'+i}));cr=S.list[0];go('build')");g.click('#topB .byt');g.click('#hN');assert 'fullt' in g.inner_text('#hq');g.click('#hql button');assert g.is_visible('#dList') and g.evaluate('S.list.length')==30
         for i in g.evaluate("[...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>[b.id||b.textContent,b.offsetWidth,b.offsetHeight])"):assert i[1]>=44 and i[2]>=44 or i[0] in('',),i
+        # spelet stängdes mitt i ett val: valet hör till resan och får inte följa med till något annat
+        for o,ruta in(("{st:.5,lv:3,pk:2}",'#pick'),("{st:.75,lv:5,pk:5,fork:1}",'#dBr')):
+            for knapp in('#hF','#hM','#hN'):
+                g.evaluate("S.grenar=[];S.list=S.list.slice(0,3);cr=S.list[0];S.soup={...soupNew(),ts:{'#e85d9e':5},..."+o+"};save()");g.reload();g.click('#pg button >> nth=1');assert not g.is_visible(ruta)
+                fore=g.evaluate('JSON.stringify(S.soup)');g.click(knapp)
+                if knapp=='#hF':assert g.is_visible(ruta) and g.evaluate('mode')=='cell'
+                elif knapp=='#hM':
+                    assert not g.is_visible(ruta) and g.is_visible('#dList');g.click('#list .o >> nth=0');assert g.evaluate('JSON.stringify(S.soup)')==fore
+                    g.click('#topB .byt');g.click('#hF');assert g.is_visible(ruta)
+                else:
+                    g.click('#hT');g.click('#hF');assert g.is_visible(ruta)
+                    g.evaluate('hem()');g.click('#hN');g.click('#hql button >> nth=1');assert not g.is_visible(ruta) and g.evaluate('S.soup.st===0&&S.soup.pk===0&&!S.soup.fork')
         g.close();print(w,'ok')
+    # liggande mobil: alla val ska synas utan att rulla
+    for w,h in((844,390),(667,375)):
+        g=b.new_page(viewport={'width':w,'height':h},has_touch=True);g.on('pageerror',lambda e:er.append(str(e)));g.route('**/fonts.g*/**',lambda r:r.abort());g.goto(URL)
+        g.evaluate("()=>{players.push({id:'1',name:'Alfa',ok:1});saveP();localStorage[key('1')]=JSON.stringify({...DEF(),snd:false,soup:{...soupNew(),st:.5,lv:2,pk:2}})}");g.reload();g.click('#pg button >> nth=0');g.wait_for_timeout(150);g.screenshot(path=f'/tmp/me{w}-l.png')
+        for i in('hF','hN','hM','hB'):
+            q=g.evaluate("i=>{const r=$(i).getBoundingClientRect(),t=$('talk').getBoundingClientRect();return[r.top,r.bottom,r.height,r.right<t.left||r.left>t.right||r.bottom<t.top||r.top>t.bottom]}",i);assert q[0]>=0 and q[1]<=h and q[2]>=44 and q[3],(w,i,q)
+        g.close()
     assert not er,er
     print('Meny OK')
